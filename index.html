@@ -367,6 +367,40 @@ html.light .conto-main{background:linear-gradient(135deg,#f4f8ff,#ffffff);box-sh
 #setup{display:none;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;background:var(--bg);padding:16px;overflow:auto}
 #setup .opt-modo{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;cursor:pointer;text-align:left}
 #setup .opt-modo input{margin-top:3px}
+
+/* ===== iPhone Duo ===== */
+.duo-rail{display:none}
+/* Chiuso: colonna di pulsanti a destra (dove iOS tiene fotocamera e ora), tasti dal basso */
+body.duo-closed .topbar,body.duo-closed .bottomnav,body.duo-closed #fab{display:none!important}
+body.duo-closed .voicebar{display:none!important}
+body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:calc(74px + env(safe-area-inset-right))!important;width:auto!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) calc(74px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) 14px!important}
+body.duo-closed .duo-rail{display:flex;position:fixed;top:0;right:0;bottom:0;width:calc(62px + env(safe-area-inset-right));padding:64px env(safe-area-inset-right) calc(12px + env(safe-area-inset-bottom)) 0;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:var(--panel);border-left:1px solid var(--line);z-index:55}
+.duo-rail button{width:50px;height:48px;border:none;border-radius:12px;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1;gap:3px;cursor:pointer;font-family:inherit}
+.duo-rail button small{font-size:9px;font-weight:600}
+.duo-rail button.on{background:#1d2b3d;color:var(--txt)}
+[data-theme="light"] .duo-rail button.on{background:#e6eefa}
+.duo-rail .rail-plus{background:var(--green);color:#fff;border-radius:50%;width:50px;height:50px;font-size:30px;margin-top:8px}
+.duo-rail .rail-mic{background:var(--accent);color:#fff;border-radius:50%;width:50px;height:50px;font-size:22px;margin-top:8px}
+body.duo-closed .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:calc(74px + env(safe-area-inset-right))!important}
+/* Aperto: menu laterale stile iPad + contenuti su 2 colonne */
+body.duo-open .topbar,body.duo-open .bottomnav,body.duo-open .drawer-backdrop,body.duo-open #fab{display:none!important}
+body.duo-open .shell{flex-direction:row!important}
+body.duo-open .sidebar{position:sticky!important;transform:none!important;top:0;height:100vh;width:64px!important;flex:0 0 64px;padding:14px 6px!important;border-right:1px solid var(--line);overflow-y:auto}
+body.duo-open .sidebar .brand b,body.duo-open .sidebar .brand span,body.duo-open .sidebar .nav button span:not(.ic),body.duo-open .sidebar .side-foot{display:none!important}
+body.duo-open .sidebar .nav{flex-direction:column!important;gap:2px}
+body.duo-open .sidebar .nav button{justify-content:center;padding:11px 0!important}
+body.duo-open .main{padding:calc(env(safe-area-inset-top) + 18px) 16px calc(100px + env(safe-area-inset-bottom)) 16px!important;max-width:none!important}
+body.duo-open .voicebar{left:calc(50% + 32px)!important;width:calc(100vw - 96px)!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
+body.duo-open #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;align-content:start}
+body.duo-open #view>*{min-width:0}
+body.duo-open #view>:not(.card),body.duo-open #view>.card.duo-wide{grid-column:1/-1}
+body.duo-open #view>.card{margin:0!important}
+body.duo-open #view>.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.duo-open #view .card .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.duo-open #view>.card.duo-wide .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.duo-open #view .conto-hero{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:14px}
+body.duo-open #view .conto-side{display:flex;flex-direction:column;gap:10px}
 </style>
 </head>
 <body>
@@ -438,6 +472,16 @@ html.light .conto-main{background:linear-gradient(135deg,#f4f8ff,#ffffff);box-sh
   <main class="main" id="view" tabindex="-1"></main>
 </div>
 <button id="fab" onclick="openQuickAdd()" title="Nuovo inserimento" aria-label="Nuovo inserimento">+</button>
+<nav class="duo-rail" id="duoRail" aria-label="Pulsanti">
+  <button data-v="__altro" onclick="toggleDrawer()">⋯<small>Altro</small></button>
+  <button data-v="conto" onclick="goTo('conto')">🏦<small>Conto</small></button>
+  <button data-v="fatture" onclick="goTo('fatture')">🧾<small class="rail-flbl">Fatture</small></button>
+  <button data-v="bonus" onclick="goTo('bonus')">🎁<small>Bonus</small></button>
+  <button data-v="spese" onclick="goTo('spese')">🛒<small>Spese</small></button>
+  <button data-v="dashboard" onclick="goTo('dashboard')">◧<small>Home</small></button>
+  <button class="rail-mic" onclick="voiceToggle()" aria-label="Parla per registrare una spesa">🎙️</button>
+  <button class="rail-plus" onclick="openQuickAdd()" aria-label="Nuovo inserimento">+</button>
+</nav>
 <div class="voicebar" id="voiceBar" onclick="voiceToggle()" role="button" tabindex="0" aria-label="Parla per registrare una spesa">
   <button class="vb-mic" id="vbMic" onclick="event.stopPropagation();voiceToggle()" aria-label="Parla">🎤</button>
   <div class="vb-mid">
@@ -691,11 +735,33 @@ function doLogin(){const pin=document.getElementById('pinInput').value;const u=s
 function logout(){currentUser=null;view='dashboard';document.getElementById('app').style.display='none';renderLogin();document.getElementById('login').style.display='flex';document.getElementById('pinInput').value='';document.getElementById('loginErr').textContent='';}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
+/* ============ iPhone Duo: layout chiuso / aperto ============ */
+const DUOKEY='hophop_duo';
+function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
+function duoDetect(){
+  const w=window.innerWidth,h=window.innerHeight,pref=duoPref();if(pref==='off')return '';
+  const coarse=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+  const mn=Math.min(w,h),mx=Math.max(w,h);
+  if(pref==='on')return w<560?'closed':'open';
+  if(!coarse)return '';
+  if(w>=430&&w<560&&h/w>=1.25&&h/w<=1.7)return 'closed';                 // schermo esterno, tozzo
+  if(mn>=560&&mn<=720&&mx>=800&&mx<=980&&mx/mn>=1.25&&mx/mn<=1.6)return 'open'; // schermo interno (anche ruotato)
+  return '';
+}
+function applyDuo(){const m=duoDetect();document.body.classList.toggle('duo-closed',m==='closed');document.body.classList.toggle('duo-open',m==='open');duoMark();}
+function duoMark(){const v=document.getElementById('view');if(!v)return;const cards=[...v.children].filter(c=>c.classList.contains('card'));
+  cards.forEach(c=>{c.classList.remove('duo-wide');const h=(c.querySelector('h3')||{}).innerText||'';if(c.querySelector('.rtable,table')||/Stato del mese/.test(h)||cards.length<2)c.classList.add('duo-wide');});
+  let run=[];const flush=()=>{if(run.length%2===1)run[run.length-1].classList.add('duo-wide');run=[];};
+  [...v.children].forEach(c=>{if(c.classList.contains('card')&&!c.classList.contains('duo-wide'))run.push(c);else flush();});flush();}
+function setDuoPref(v){try{localStorage.setItem(DUOKEY,v);}catch(e){}applyDuo();toast(v==='auto'?'Layout Duo: automatico':v==='on'?'Layout Duo: sempre attivo':'Layout Duo: disattivato');}
+window.addEventListener('resize',()=>{clearTimeout(window.__duoT);window.__duoT=setTimeout(applyDuo,120);});
+window.addEventListener('orientationchange',()=>setTimeout(applyDuo,250));
 /* ============ MODALITÀ (completa / semplificata) ============ */
 const VIEWS_SEMPLICI=['dashboard','fatture','spese','conto','impostazioni'];
 function isSemplice(){const w=(currentUser!=null&&state.workspaces)?state.workspaces[currentUser]:null;return !!(w&&w.modo==='semplice');}
 function applyMode(){const sm=isSemplice();document.body.classList.toggle('mode-semplice',sm);
-  document.querySelectorAll('#nav button,.bottomnav button').forEach(b=>{b.style.display=(sm&&!VIEWS_SEMPLICI.includes(b.dataset.v))?'none':'';});
+  document.querySelectorAll('#nav button,.bottomnav button,.duo-rail button[data-v]').forEach(b=>{b.style.display=(sm&&b.dataset.v!=='__altro'&&!VIEWS_SEMPLICI.includes(b.dataset.v))?'none':'';});
+  {const rf=document.querySelector('.rail-flbl');if(rf)rf.textContent=sm?'Entrate':'Fatture';}
   const bl=document.querySelector('.bottomnav button[data-v="dashboard"] .blbl');if(bl)bl.textContent='Home';
   const nf=document.querySelector('#nav button[data-v="fatture"] span:not(.ic)');if(nf)nf.textContent=sm?'Entrate':'Fatture';const bf=document.querySelector('.bottomnav button[data-v="fatture"] .blbl');if(bf)bf.textContent=sm?'Entrate':'Fatture';}
 /* ============ NAV ============ */
@@ -712,7 +778,7 @@ function initApp(){
   document.getElementById('curPiva').textContent=w.denominazione||(w.partitaIva?('P.IVA '+w.partitaIva):'P.IVA da configurare');
   document.getElementById('brandYear').textContent='Anno '+w.anno;
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.onclick=()=>goTo(b.dataset.v);});document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
-  applyMode();if(isSemplice()&&!VIEWS_SEMPLICI.includes(view))view='dashboard';
+  applyMode();applyDuo();if(isSemplice()&&!VIEWS_SEMPLICI.includes(view))view='dashboard';document.querySelectorAll('.duo-rail button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
   setTopTitle(document.querySelector('#nav button[data-v="'+view+'"]'));
   render();
   setTimeout(()=>{siriLastCheck=0;siriSync();},900);
@@ -720,9 +786,9 @@ function initApp(){
 function toggleDrawer(){const s=document.querySelector('.sidebar');const bd=document.getElementById('drawerBackdrop');if(s)s.classList.toggle('open');if(bd)bd.classList.toggle('open');}
 function closeDrawer(){const s=document.querySelector('.sidebar');const bd=document.getElementById('drawerBackdrop');if(s)s.classList.remove('open');if(bd)bd.classList.remove('open');}
 function setTopTitle(b){const t=document.getElementById('topbarTitle');if(t&&b){const sp=b.querySelector('span:not(.ic)');if(sp)t.textContent=sp.textContent;}}
-function render(){const sm=isSemplice();if(sm&&!VIEWS_SEMPLICI.includes(view))view='dashboard';({dashboard:sm?renderHomeSemplice:renderDashboard,fatture:renderFatture,conto:renderConto,ordinario:renderOrdinario,spese:sm?renderSpeseSemplice:renderSpese,programmati:renderProgrammati,bonus:renderBonus,straordinario:renderStraordinario,proiezione:renderProiezione,stat:renderStat,deducibili:renderDeducibili,impostazioni:renderImpostazioni}[view]||renderDashboard)(document.getElementById('view'));}
+function render(){const sm=isSemplice();if(sm&&!VIEWS_SEMPLICI.includes(view))view='dashboard';({dashboard:sm?renderHomeSemplice:renderDashboard,fatture:renderFatture,conto:renderConto,ordinario:renderOrdinario,spese:sm?renderSpeseSemplice:renderSpese,programmati:renderProgrammati,bonus:renderBonus,straordinario:renderStraordinario,proiezione:renderProiezione,stat:renderStat,deducibili:renderDeducibili,impostazioni:renderImpostazioni}[view]||renderDashboard)(document.getElementById('view'));duoMark();}
 function pageHead(title,sub){const w=W();return `<div class="page-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="regime-pill">${esc(state.utenti[currentUser].nome)} · ${w.regimeAttivo} · ${w.anno}</span></div>`;}
-function goTo(v){if(isSemplice()&&!VIEWS_SEMPLICI.includes(v))v='dashboard';view=v;document.querySelectorAll('#nav button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.v===v));setTopTitle(document.querySelector('#nav button[data-v="'+v+'"]'));closeDrawer();render();}
+function goTo(v){if(isSemplice()&&!VIEWS_SEMPLICI.includes(v))v='dashboard';view=v;document.querySelectorAll('#nav button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.v===v));document.querySelectorAll('.duo-rail button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));setTopTitle(document.querySelector('#nav button[data-v="'+v+'"]'));closeDrawer();render();}
 
 /* ============ AGGREGAZIONI ============ */
 function totali(){
@@ -1661,10 +1727,10 @@ function voiceStart(){
   if(voiceListening)return;
   try{voiceRec=new SR();}catch(e){vbSet('Microfono non disponibile — usa il +','Assistente');return;}
   voiceRec.lang='it-IT';voiceRec.interimResults=true;voiceRec.continuous=false;voiceRec.maxAlternatives=1;let heard='';
-  voiceRec.onstart=()=>{voiceListening=true;if(bar)bar.classList.add('rec');vbSet('Sto ascoltando…','In ascolto · tocca per fermare');};
+  voiceRec.onstart=()=>{voiceListening=true;clearTimeout(window.__vbT);document.body.classList.add('vb-active');if(bar)bar.classList.add('rec');vbSet('Sto ascoltando…','In ascolto · tocca per fermare');};
   voiceRec.onresult=(e)=>{let t='';for(let k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;heard=t;vbSet(t||'…','In ascolto');};
-  voiceRec.onerror=(e)=>{voiceListening=false;if(bar)bar.classList.remove('rec');if(e&&e.error==='not-allowed')vbSet('Permesso microfono negato','Attivalo nelle impostazioni del sito');else vbSet('Non ho sentito, riprova',VB_IDLE_ST);};
-  voiceRec.onend=()=>{voiceListening=false;if(bar)bar.classList.remove('rec');const v=(heard||'').trim();if(v){vbSet('"'+v+'"','Elaboro…');voiceHandle(v);}else vbIdle();};
+  voiceRec.onerror=(e)=>{voiceListening=false;clearTimeout(window.__vbT);window.__vbT=setTimeout(()=>document.body.classList.remove('vb-active'),4000);if(bar)bar.classList.remove('rec');if(e&&e.error==='not-allowed')vbSet('Permesso microfono negato','Attivalo nelle impostazioni del sito');else vbSet('Non ho sentito, riprova',VB_IDLE_ST);};
+  voiceRec.onend=()=>{voiceListening=false;clearTimeout(window.__vbT);window.__vbT=setTimeout(()=>document.body.classList.remove('vb-active'),4000);if(bar)bar.classList.remove('rec');const v=(heard||'').trim();if(v){vbSet('"'+v+'"','Elaboro…');voiceHandle(v);}else vbIdle();};
   try{voiceRec.start();}catch(e){voiceListening=false;if(bar)bar.classList.remove('rec');}
 }
 function voiceHandle(txt){
@@ -2228,6 +2294,7 @@ function renderImpostazioni(el){
       <button type="button" data-fs="1" aria-pressed="${fscale==='1'?'true':'false'}" onclick="setFontScale('1')" style="font-size:16px">A+</button>
       <button type="button" data-fs="2" aria-pressed="${fscale==='2'?'true':'false'}" onclick="setFontScale('2')" style="font-size:18px">A++</button>
     </div>
+    <div class="fld" style="margin-top:12px;max-width:360px"><label>Layout iPhone Duo (su questo dispositivo)</label><select onchange="setDuoPref(this.value)">${['auto','on','off'].map(v=>`<option value="${v}" ${duoPref()===v?'selected':''}>${v==='auto'?'Automatico (riconosce aperto/chiuso)':v==='on'?'Sempre attivo':'Disattivato'}</option>`).join('')}</select></div>
   </div>
   <div class="card only-full" data-cat="plan"><h3>🧩 Composizione fabbisogno mensile</h3><div class="desc">Le voci in cui si suddividono i ${eur(w.fabbisognoMensile)} mensili. Tipo "bonus" = va nei salvadanai; "→ settimanali" = alimenta il budget settimanale.<br><b>Le modifiche non sono retroattive:</b> se cambi un importo qui vale dal mese in corso in poi. Con 📅 imposti variazioni future (es. da novembre 150 €, da gennaio 300 €) e vedi lo storico.</div>
     <div id="smList">${(w.speseMensili||[]).map(x=>smRowHTML(x)).join('')}</div>
