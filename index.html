@@ -678,6 +678,22 @@ html.light .hh-chip{border-color:#D1D1D6}
 .hh-switch:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .2s}
 .hh-switch:checked{background:var(--green)}.hh-switch:checked:after{left:22px}
 .hh-scope{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);background:var(--panel);border-radius:12px;padding:10px 12px;margin:-6px 0 16px;line-height:1.4}.hh-scope svg{color:#7D7BFF;margin-top:1px}.hh-scope b{color:var(--txt);font-weight:600}
+
+#hhTip{position:fixed;z-index:400;display:none;max-width:270px;background:rgba(44,44,48,.97);color:#fff;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;box-shadow:0 12px 32px rgba(0,0,0,.5);pointer-events:none;border:.5px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+#hhTip b{display:block;font-weight:700;font-size:13.5px;margin-bottom:2px}#hhTip div{color:#D1D1D6}#hhTip div.li{color:#AEAEB2;font-size:12.5px}
+html.light #hhTip{background:rgba(255,255,255,.98);color:#000;border-color:rgba(0,0,0,.1);box-shadow:0 12px 32px rgba(0,0,0,.18)}html.light #hhTip div{color:#3A3A3C}html.light #hhTip div.li{color:#6E6E73}
+[data-tip]{cursor:pointer}
+.hh-c b,.hh-seg-arc,.hh-ring,.hh-day i,.hh-li{transition:opacity .15s}
+.hh-hasel .hh-c:not(.hh-sel) b{opacity:.3!important}
+.hh-c.hh-sel b{filter:brightness(1.25)}
+.hh-hasel .hh-seg-arc:not(.hh-sel){opacity:.3}
+.hh-seg-arc.hh-sel{filter:brightness(1.2)}
+.hh-hasel .hh-ring:not(.hh-sel){opacity:.3}
+.hh-week.hh-hasel .hh-day:not(.hh-sel) i{opacity:.4}
+.hh-leg.hh-hasel .hh-li:not(.hh-sel){opacity:.4}
+.hh-hit{fill:transparent}.hh-hit.hh-sel{fill:rgba(255,255,255,.08)}html.light .hh-hit.hh-sel{fill:rgba(0,0,0,.06)}
+.hh-meter{cursor:pointer;padding:0;}
+#chartTip{display:none!important}
 </style>
 </head>
 <body>
@@ -1024,7 +1040,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v80';
+const DUOKEY='hophop_duo';const APPVER='v81';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -1267,25 +1283,31 @@ function hhSect(t,link,fn){return `<div class="hh-sect"><h2>${t}</h2>${link?`<bu
 function hhHead(title,eb,actions=''){return `<div class="hh-head"><div><div class="hh-eb">${eb}</div><h1>${title}</h1></div><div class="hh-act">${actions}</div></div>`;}
 function hhRow(o){return `<div class="hh-row" ${o.on?`onclick="${o.on}" role="button" tabindex="0"`:''}>${o.ic||''}<div class="hh-tx"><div class="hh-t">${o.t}</div>${o.m?`<div class="hh-m">${o.m}</div>`:''}</div>${o.b||''}<div class="hh-vv">${o.v!==undefined?`<b class="${o.vc||''}">${o.v}</b>`:''}${o.vs?`<small>${o.vs}</small>`:''}</div>${o.chev?`<span class="hh-chev">${hhI('chev',14,2.4)}</span>`:''}</div>`;}
 function hhList(rows,cls=''){return rows.length?`<div class="hh-list ${cls}">${rows.map(hhRow).join('')}</div>`:`<div class="hh-list hh-empty">Niente da mostrare</div>`;}
-function hhCard(k,v,s,o={}){return `<div class="hh-card ${o.cls||''}" style="${o.gc?`--gc:${o.gc}`:''}" ${o.on?`onclick="${o.on}" role="button" tabindex="0"`:''}><div class="hh-k">${o.ic||''}${k}</div><div class="hh-v ${o.vc||''}">${v}</div>${s?`<div class="hh-s">${s}</div>`:''}${o.extra||''}</div>`;}
-function hhMeter(p,c){return `<div class="hh-meter"><b style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></b></div>`;}
-function hhRing(r,p,c,w){const C=2*Math.PI*r;p=Math.max(0,Math.min(1,p));return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="${w}"/>${p>0?`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>`:''}`;}
-function hhSpark(vals,c,h=46){if(vals.length<2)vals=[vals[0]||0,vals[0]||0];const mx=Math.max(...vals),mn=Math.min(...vals);const pts=vals.map((v,i)=>`${(i/(vals.length-1)*100).toFixed(1)},${(h-4-(v-mn)/((mx-mn)||1)*(h-8)).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" class="hh-spark" style="height:${h}px"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="0,${h} ${pts} 100,${h}" fill="${c}" opacity=".14"/></svg>`;}
-function hhBars(items,{h=150,budget=null,col='#0A84FF',hi=-1,vals=true,fmt=v=>eur0(v)}={}){
+function hhTA(t){return t?` data-tip="${esc(t)}"`:'';}
+function hhItemsTip(items,max=3){if(!items.length)return 'nessuna spesa';const s=items.slice().sort((a,b)=>b.importo-a.importo);return s.slice(0,max).map(x=>'• '+(x.desc||x.t||'spesa')+'  '+eur(x.importo)).join('\n')+(s.length>max?`\n+ altre ${s.length-max}`:'');}
+function hhCard(k,v,s,o={}){return `<div class="hh-card ${o.cls||''}" style="${o.gc?`--gc:${o.gc}`:''}" ${o.on?`onclick="if(event.target.closest('[data-tip]'))return;${o.on}" role="button" tabindex="0"`:''}><div class="hh-k">${o.ic||''}${k}</div><div class="hh-v ${o.vc||''}">${v}</div>${s?`<div class="hh-s">${s}</div>`:''}${o.extra||''}</div>`;}
+function hhMeter(p,c,tip){return `<div class="hh-meter"${hhTA(tip||(Math.round(p)+'%'))}><b style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></b></div>`;}
+function hhRing(r,p,c,w,tip){const C=2*Math.PI*r;p=Math.max(0,Math.min(1,p));return `<g class="hh-ring"${hhTA(tip)}><circle cx="70" cy="70" r="${r}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="${w}"/>${p>0?`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>`:''}</g>`;}
+function hhSpark(vals,c,h=46,tips){if(vals.length<2){vals=[vals[0]||0,vals[0]||0];tips=tips?[tips[0],tips[0]]:null;}const mx=Math.max(...vals),mn=Math.min(...vals);const n=vals.length;const pts=vals.map((v,i)=>`${(i/(n-1)*100).toFixed(1)},${(h-4-(v-mn)/((mx-mn)||1)*(h-8)).toFixed(1)}`).join(' ');
+  const hits=tips?vals.map((v,i)=>`<rect class="hh-hit" x="${Math.max(0,(i-.5)/(n-1)*100).toFixed(1)}" y="0" width="${(100/(n-1)).toFixed(1)}" height="${h}"${hhTA(tips[i])}/>`).join(''):'';
+  return `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" class="hh-spark" style="height:${h}px"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="0,${h} ${pts} 100,${h}" fill="${c}" opacity=".14"/>${hits}</svg>`;}
+function hhBars(items,{h=150,budget=null,col='#0A84FF',hi=-1,vals=true,fmt=v=>eur0(v),btip=''}={}){
   const mx=Math.max(...items.map(x=>x[1]),budget||0,1);
   const bl=budget?`<div class="hh-bline" style="bottom:${budget/mx*h+20}px"><span>${fmt(budget)}</span></div>`:'';
-  return `<div class="hh-vb" style="height:${h+24}px">${bl}${items.map(([l,v,c],i)=>`<div class="hh-c" title="${l}: ${eur(v)}"><em>${vals&&v?fmt(v):''}</em><b style="height:${Math.max(3,v/mx*h)}px;background:${c||col};${hi>=0&&i!==hi&&!c?'opacity:.45':''}"></b><span>${l}</span></div>`).join('')}</div>`;
+  return `<div class="hh-vb hh-chart" style="height:${h+24}px">${bl}${items.map(([l,v,c,t],i)=>`<div class="hh-c"${hhTA(t||((l||'')+'\n'+eur(v)))}><em>${vals&&v?fmt(v):''}</em><b style="height:${Math.max(3,v/mx*h)}px;background:${c||col};${hi>=0&&i!==hi&&!c?'opacity:.45':''}"></b><span>${l}</span></div>`).join('')}</div>`;
 }
 function hhDonut(parts,size=124,w=16,center=''){
   const r=(size-w)/2,C=2*Math.PI*r,tot=parts.reduce((s,p)=>s+p[1],0)||1;let off=0;
-  const segs=parts.map(([l,v,c])=>{const len=v/tot*C;const s=`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${Math.max(0,len-(parts.length>1?2.5:0)).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>`;off+=len;return s;}).join('');
-  return `<div class="hh-donut" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="${w}"/>${segs}</svg><div class="hh-dc">${center}</div></div>`;
+  const segs=parts.map(([l,v,c,t])=>{const len=v/tot*C;const a0=off/C,a1=(off+len)/C;const s=`<circle class="hh-seg-arc" data-a0="${a0.toFixed(4)}" data-a1="${a1.toFixed(4)}" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${Math.max(0,len-(parts.length>1?2.5:0)).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"${hhTA(l+'\n'+eur(v)+' · '+Math.round(v/tot*100)+'%'+(t?'\n'+t:''))}/>`;off+=len;return s;}).join('');
+  return `<div class="hh-donut hh-chart" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="${w}"/>${segs}</svg><div class="hh-dc">${center}</div></div>`;
 }
-function hhLegend(parts,tot){return `<div class="hh-leg">${parts.map(([l,v,c])=>`<div class="hh-li"><i style="background:${c}"></i><span>${esc(l)}</span><b>${eur(v)}</b><small>${tot?Math.round(v/tot*100):0}%</small></div>`).join('')}</div>`;}
-function hhLine(series,{h=150,labels=[],max}={}){
+function hhLegend(parts,tot){return `<div class="hh-leg">${parts.map(([l,v,c,t])=>`<div class="hh-li"${hhTA(l+'\n'+eur(v)+' · '+(tot?Math.round(v/tot*100):0)+'%'+(t?'\n'+t:''))}><i style="background:${c}"></i><span>${esc(l)}</span><b>${eur(v)}</b><small>${tot?Math.round(v/tot*100):0}%</small></div>`).join('')}</div>`;}
+function hhLine(series,{h=150,labels=[],max,tips}={}){
   const mx=max||Math.max(1,...series.flatMap(s=>s.pts.filter(v=>v!=null)));const n=series[0].pts.length;
-  const P=s=>s.pts.map((v,i)=>v==null?null:`${(i/Math.max(1,n-1)*300).toFixed(1)},${(h-v/mx*(h-10)).toFixed(1)}`).filter(Boolean).join(' ');
-  return `<svg viewBox="0 0 300 ${h}" preserveAspectRatio="none" class="hh-lc" style="height:${h}px">${[.25,.5,.75].map(f=>`<line x1="0" x2="300" y1="${h*f}" y2="${h*f}" stroke="var(--panel2)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${series.map(s=>`<polyline points="${P(s)}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.4}" ${s.dash?'stroke-dasharray="5 5"':''} vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}</svg><div class="hh-lcl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+  const X=i=>(i/Math.max(1,n-1)*300);const Y=v=>(h-v/mx*(h-10));
+  const P=s=>s.pts.map((v,i)=>v==null?null:`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  const hits=tips?tips.map((t,i)=>t?`<rect class="hh-hit" x="${Math.max(0,X(i)-150/Math.max(1,n-1)).toFixed(1)}" y="0" width="${(300/Math.max(1,n-1)).toFixed(1)}" height="${h}"${hhTA(t)}/>`:'').join(''):'';
+  return `<div class="hh-chart hh-lwrap"><svg viewBox="0 0 300 ${h}" preserveAspectRatio="none" class="hh-lc" style="height:${h}px">${[.25,.5,.75].map(f=>`<line x1="0" x2="300" y1="${h*f}" y2="${h*f}" stroke="var(--panel2)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${series.map(s=>`<polyline points="${P(s)}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.4}" ${s.dash?'stroke-dasharray="5 5"':''} vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${hits}</svg><div class="hh-lcl">${labels.map(l=>`<span>${l}</span>`).join('')}</div></div>`;
 }
 function hhDelta(cur,ref,txt){if(!(ref>0))return '';const pc=Math.round((cur-ref)/ref*100);const good=cur<=ref;return `<span class="hh-delta ${good?'good':'bad'}">${hhI(good?'down':'up',13,2.4)}${pc>0?'+':''}${pc}%${txt?' '+txt:''}</span>`;}
 function hhSeg(items,on,fn){return `<div class="hh-seg" role="tablist">${items.map(([k,l])=>`<button role="tab" aria-selected="${k===on}" class="${k===on?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join('')}</div>`;}
@@ -1306,7 +1328,7 @@ function hhMonthItems(mk){const w=W();const a=(w.spese||[]).filter(s=>(s.data||'
   const b=(w.prelieviBonus||[]).filter(p=>(p.data||'').slice(0,7)===mk).map(p=>({data:p.data,importo:+p.importo||0,desc:p.note||p.categoria||'Spesa',cat:p.categoria||'Altro',src:p.pot}));return a.concat(b);}
 function hhMonthTot(mk,uptoDay){return hhMonthItems(mk).filter(x=>!uptoDay||+x.data.slice(8,10)<=uptoDay).reduce((s,x)=>s+x.importo,0);}
 function hhDaysIn(mk){const[y,m]=mk.split('-').map(Number);return new Date(y,m,0).getDate();}
-function hhCats(items){const m={};items.forEach(x=>{m[x.cat]=(m[x.cat]||0)+x.importo;});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>[l,v,hhCatCol(l,i)]);}
+function hhCats(items){const m={};items.forEach(x=>{(m[x.cat]=m[x.cat]||[]).push(x);});return Object.entries(m).map(([l,a])=>[l,a.reduce((s,x)=>s+x.importo,0),a]).sort((a,b)=>b[1]-a[1]).map(([l,v,a],i)=>[l,v,hhCatCol(l,i),`${a.length} ${a.length===1?'spesa':'spese'}\n`+hhItemsTip(a,3)]);}
 function hhRecent(n){const w=W();const a=(w.spese||[]).map(s=>({data:s.data,importo:+s.importo||0,t:s.descrizione||s.categoria||'Spesa',src:'Settimana',ic:hhT('cart','#0A84FF')}));
   const b=(w.prelieviBonus||[]).map(p=>({data:p.data,importo:+p.importo||0,t:p.note||p.categoria||'Spesa dal bonus',src:hhPotName(p.pot),ic:hhT(isMonthlyPot(p.pot)?'gift':'piggy',isMonthlyPot(p.pot)?'#FF9F0A':'#5E5CE6')}));
   return a.concat(b).sort((x,y)=>(y.data||'').localeCompare(x.data||'')).slice(0,n);}
@@ -1318,21 +1340,21 @@ function renderDashboard(el){
   const ringCols=['#0A84FF','#FF9F0A','#30D158'];
   const rings=[{l:'Spesa settimana',res:wd.budget-wd.tot,tot:wd.budget}].concat(mens.map(p=>({l:p.nome,res:p.saldo,tot:p.accrediti})));
   const rr=[62,46,30];
-  const svg=`<svg width="140" height="140" viewBox="0 0 140 140" class="hh-rings-svg">${rings.map((r,i)=>hhRing(rr[i],r.tot>0?Math.max(0,r.res)/r.tot:0,r.res<0?'#FF453A':ringCols[i],13)).join('')}</svg>`;
-  const legend=rings.map((r,i)=>`<div class="hh-lg"><div class="hh-lk" style="color:${ringCols[i]}">${esc(r.l)}</div><div class="hh-lv ${r.res<0?'neg':''}">${eur0(r.res)} <small>/ ${eur0(r.tot)}</small></div></div>`).join('');
+  const svg=`<svg width="140" height="140" viewBox="0 0 140 140" class="hh-rings-svg">${rings.map((r,i)=>hhRing(rr[i],r.tot>0?Math.max(0,r.res)/r.tot:0,r.res<0?'#FF453A':ringCols[i],13,`${r.l}\nRestano ${eur(r.res)} di ${eur(r.tot)}\nUsati ${eur(r.tot-r.res)}`)).join('')}</svg>`;
+  const legend=rings.map((r,i)=>`<div class="hh-lg"${hhTA(`${r.l}\nRestano ${eur(r.res)} di ${eur(r.tot)}\nUsati ${eur(r.tot-r.res)}`)}><div class="hh-lk" style="color:${ringCols[i]}">${esc(r.l)}</div><div class="hh-lv ${r.res<0?'neg':''}">${eur0(r.res)} <small>/ ${eur0(r.tot)}</small></div></div>`).join('');
   const today=hhDayIdx(todayISO());const mx=Math.max(wd.budget/7*1.8,...wd.days,1);
-  const week=`<div class="hh-week">${wd.days.map((v,i)=>`<div class="hh-day ${i===today?'today':''} ${i>today?'fut':''}" title="${HH_GG[i]}: ${eur(v)}"><i><b style="height:${v/mx*100}%"></b></i><span>${'LMMGVSD'[i]}</span></div>`).join('')}</div>`;
+  const week=`<div class="hh-week">${wd.days.map((v,i)=>`<div class="hh-day ${i===today?'today':''} ${i>today?'fut':''}"${hhTA(`${HH_GG[i]} ${hhFmtD(isoShiftDays(wd.mon,i),{day:'numeric',month:'short'})}\nSpesa settimanale ${eur(v)}\n`+hhItemsTip(wd.spese.filter(s=>hhDayIdx(s.data)===i).map(s=>({desc:s.descrizione||s.categoria,importo:+s.importo||0}))))}><i><b style="height:${v/mx*100}%"></b></i><span>${'LMMGVSD'[i]}</span></div>`).join('')}</div>`;
   const hero=`<div class="hh-card hh-grad hh-glow" style="--gc:#0A84FF"><div class="hh-rings">${svg}<div class="hh-legend">${legend}</div></div>${week}</div>`;
   const prog=(w.programmati||[]).slice().sort((a,b)=>(a.data||'').localeCompare(b.data||'')).slice(0,3).map(m=>({ic:hhT('cal','#FF375F'),t:esc(m.descrizione||m.categoria||'Movimento'),m:hhFmtD(m.data,{weekday:'short',day:'numeric',month:'short'})+' · '+(m.tipo==='entrata'?'nel monte':esc(hhPotName(m.pot))),b:m.data<=todayISO()?'<span class="hh-badge due">da registrare</span>':'',v:(m.tipo==='entrata'?'+':'−')+eur(+m.importo||0),vc:m.tipo==='entrata'?'pos':'neg',on:"goTo('programmati')"}));
-  const ms=monteStoricoFineMese().filter(x=>!x.futuro).map(x=>x.monte);
+  const msA=monteStoricoFineMese().filter(x=>!x.futuro);const ms=msA.map(x=>x.monte);const msT=msA.map(x=>`${x.label}\nMonte a fine mese ${eur(x.monte)}\nentrate ${eur(x.entrate)} · uscite ${eur(x.uscite)}`);
   const ci=w.contoImposte||{};const nx=(ci.previsti||[]).filter(p=>(p.scadenza||'')>=todayISO()).sort((a,b)=>a.scadenza.localeCompare(b.scadenza))[0];
   const saldo=contoSaldo();const tetto=w.tettoForfettario||85000;const fo=fondoStraord();
   const catName={inarcassa:'Inarcassa',imposte:'Imposte',altro:'Scadenza'};
   const widgets=`<div class="hh-g hh-g2">
-   ${hhCard('Monte bonus',eur(monte.saldo),'disponibile da spendere',{ic:hhT('piggy','#5E5CE6',24,15),cls:'hh-glow',gc:'#5E5CE6',vc:monte.saldo<0?'neg':'',extra:hhSpark(ms.length?ms:[0],'#7D7BFF'),on:"goTo('bonus')"})}
-   ${hhCard('Conto imposte',eur(saldo),nx?`${catName[nx.cat]||'Scadenza'} ${hhFmtD(nx.scadenza,{day:'2-digit',month:'2-digit'})} · ~${eur0(nx.importo)}`:'nessuna scadenza in vista',{ic:hhT('bank','#30B0C7',24,15),cls:'hh-glow',gc:'#30B0C7',vc:saldo<0?'neg':'',extra:nx&&nx.importo?hhMeter(saldo/nx.importo*100,saldo>=nx.importo?'#30B0C7':'#FF9F0A'):'',on:"goTo('conto')"})}
-   ${hhCard('Fatturato '+w.anno,eur0(t.compensi),`${Math.round(t.compensi/tetto*100)}% del tetto di ${eur0(tetto)}`,{ic:hhT('receipt','#30D158',24,15),extra:hhMeter(t.compensi/tetto*100,'#30D158'),on:"goTo('fatture')"})}
-   ${hhCard('Fondo straordinario',eur0(fo.saldo),fo.impegnato?`${eur0(fo.impegnato)} già impegnati`:'nessuna spesa in programma',{ic:hhT('star','#E0B400',24,15),extra:hhMeter(fo.accantonato?fo.libero/fo.accantonato*100:0,'#E0B400'),on:"goTo('straordinario')"})}
+   ${hhCard('Monte bonus',eur(monte.saldo),'disponibile da spendere',{ic:hhT('piggy','#5E5CE6',24,15),cls:'hh-glow',gc:'#5E5CE6',vc:monte.saldo<0?'neg':'',extra:hhSpark(ms.length?ms:[0],'#7D7BFF',46,msT.length?msT:null),on:"goTo('bonus')"})}
+   ${hhCard('Conto imposte',eur(saldo),nx?`${catName[nx.cat]||'Scadenza'} ${hhFmtD(nx.scadenza,{day:'2-digit',month:'2-digit'})} · ~${eur0(nx.importo)}`:'nessuna scadenza in vista',{ic:hhT('bank','#30B0C7',24,15),cls:'hh-glow',gc:'#30B0C7',vc:saldo<0?'neg':'',extra:nx&&nx.importo?hhMeter(saldo/nx.importo*100,saldo>=nx.importo?'#30B0C7':'#FF9F0A',`Saldo ${eur(saldo)}\nProssima scadenza ~${eur0(nx.importo)}\n${saldo>=nx.importo?'coperta':'mancano '+eur0(nx.importo-saldo)}`):'',on:"goTo('conto')"})}
+   ${hhCard('Fatturato '+w.anno,eur0(t.compensi),`${Math.round(t.compensi/tetto*100)}% del tetto di ${eur0(tetto)}`,{ic:hhT('receipt','#30D158',24,15),extra:hhMeter(t.compensi/tetto*100,'#30D158',`Compensi ${eur(t.compensi)}\nTetto ${eur0(tetto)}\nmancano ${eur0(Math.max(0,tetto-t.compensi))}`),on:"goTo('fatture')"})}
+   ${hhCard('Fondo straordinario',eur0(fo.saldo),fo.impegnato?`${eur0(fo.impegnato)} già impegnati`:'nessuna spesa in programma',{ic:hhT('star','#E0B400',24,15),extra:hhMeter(fo.accantonato?fo.libero/fo.accantonato*100:0,'#E0B400',`Accantonato ${eur(fo.accantonato)}\nLibero ${eur(fo.libero)}\nImpegnato ${eur(fo.impegnato)} · speso ${eur(fo.speso)}`),on:"goTo('straordinario')"})}
   </div>`;
   const rec=hhRecent(4).map(x=>({ic:x.ic,t:esc(x.t),m:hhFmtD(x.data,{weekday:'short',day:'numeric',month:'short'})+' · '+esc(x.src),v:'−'+eur(x.importo)}));
   const d=new Date();const eb=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
@@ -1351,7 +1373,7 @@ function hhMonteRitmo(){const w=W();const pf=(bonusPots().find(p=>p.id==='fattur
 function hhHomeStats(){
   const weeks=hhMonteWeeks(9);const cur=weeks[8];const media=weeks.slice(0,8).reduce((a,x)=>a+x.tot,0)/8;const R=hhMonteRitmo();
   const cm=curMonthKey();const day=new Date().getDate();const mt=hhMonteMonth(cm).reduce((s,x)=>s+x.importo,0);const prev=day?mt/day*hhDaysIn(cm):0;
-  const bars=weeks.slice(-6).map(x=>[hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot]);
+  const bars=weeks.slice(-6).map(x=>[hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot,null,`Settimana ${weekRange(x.mon)}\n${eur(x.tot)} dal monte\n`+hhItemsTip(x.items)]);
   return hhSect('Spese dal monte','Statistiche',"goTo('stat')")+`<div class="hh-card hh-trend" onclick="goTo('stat')" role="button" tabindex="0"><div class="hh-k">Questa settimana · fuori dai ${eur0(W().fabbisognoMensile||2500)}</div><div class="hh-v">${eur(cur.tot)} ${hhDelta(cur.tot,media,'sulla media')}</div>${hhBars(bars,{h:56,budget:hhRef(bars.map(b=>b[1]),R.sett),hi:5,col:'#7D7BFF',vals:false})}
    <div class="hh-trow"><span>${MESI[+cm.slice(5,7)-1]} finora</span><b>${eur(mt)}</b></div><div class="hh-trow"><span>Previsione fine mese</span><b class="${R.mese&&prev>R.mese?'neg':'pos'}">~${eur0(prev)}${R.mese?` <small>su ${eur0(R.mese)} al mese</small>`:''}</b></div></div>`;
 }
@@ -1371,8 +1393,8 @@ function renderStat(el){
       ${hhCard('Dal monte questa settimana',eur(cur.tot),R.sett?`ritmo sostenibile ~${eur0(R.sett)} a settimana`:'',{extra:R.sett?hhMeter(cur.tot/R.sett*100,cur.tot>R.sett?'#FF453A':'#7D7BFF'):''})}
       ${hhCard('Rispetto alla media',media>0?((cur.tot>=media?'+':'')+Math.round((cur.tot-media)/media*100)+'%'):'—',`media 8 settimane ${eur(media)}`,{vc:cur.tot<=media?'pos':'neg',extra:media>0?`<span class="hh-delta ${cur.tot<=media?'good':'bad'}">${eur(Math.abs(media-cur.tot))} ${cur.tot<=media?'in meno':'in più'}</span>`:''})}
       ${hhCard('Settimana scorsa',eur(prev.tot),weekRange(prev.mon),{extra:hhDelta(cur.tot,prev.tot,'')})}</div>
-    <div class="hh-cols"><div>${hhSect('Giorno per giorno')}<div class="hh-card">${hhBars(cur.days.map((v,i)=>['LMMGVSD'[i],v]),{hi:hhDayIdx(todayISO()),col:'#7D7BFF',fmt:v=>eur0(v)})}<div class="hh-note">${cur.days.filter(v=>v>0).length} giorni con spese dal monte su 7</div></div>
-      ${hhSect('Ultime 12 settimane')}<div class="hh-card">${hhBars(weeks.slice(1).map((x,i)=>[i%2?'':hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot]),{budget:hhRef(weeks.slice(1).map(x=>x.tot),R.sett),hi:11,col:'#7D7BFF',vals:false})}<div class="hh-note">${R.sett?`<i class="dash"></i>ritmo sostenibile ${eur0(R.sett)} · sopra ${weeks.slice(1).filter(x=>x.tot>R.sett).length} volte su 12`:'nessun monte disponibile'}</div></div>
+    <div class="hh-cols"><div>${hhSect('Giorno per giorno')}<div class="hh-card">${hhBars(cur.days.map((v,i)=>['LMMGVSD'[i],v,null,`${HH_GG[i]} ${hhFmtD(isoShiftDays(cur.mon,i),{day:'numeric',month:'short'})}\n${eur(v)} dal monte\n`+hhItemsTip(cur.items.filter(x=>hhDayIdx(x.data)===i))]),{hi:hhDayIdx(todayISO()),col:'#7D7BFF',fmt:v=>eur0(v)})}<div class="hh-note">${cur.days.filter(v=>v>0).length} giorni con spese dal monte su 7</div></div>
+      ${hhSect('Ultime 12 settimane')}<div class="hh-card">${hhBars(weeks.slice(1).map((x,i)=>[i%2?'':hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot,null,`Settimana ${weekRange(x.mon)}\n${eur(x.tot)} · ${x.items.length} ${x.items.length===1?'spesa':'spese'}`+(R.sett?`\nritmo ${eur0(R.sett)}`:'')+'\n'+hhItemsTip(x.items,2)]),{budget:hhRef(weeks.slice(1).map(x=>x.tot),R.sett),hi:11,col:'#7D7BFF',vals:false})}<div class="hh-note">${R.sett?`<i class="dash"></i>ritmo sostenibile ${eur0(R.sett)} · sopra ${weeks.slice(1).filter(x=>x.tot>R.sett).length} volte su 12`:'nessun monte disponibile'}</div></div>
       ${hhSect('Il tuo monte')}${ritmoRow}</div>
     <div>${hhSect('Per categoria')}<div class="hh-card">${cats.length?`<div class="hh-dwrap">${hhDonut(cats,120,16,`<b>${eur0(cur.tot)}</b><small>${cats.length} ${cats.length===1?'categoria':'categorie'}</small>`)}${hhLegend(cats,cur.tot)}</div>`:'<div class="hh-s">Nessuna spesa dal monte questa settimana.</div>'}</div>
       ${hhSect('Le spese della settimana')}${hhList(cur.items.sort((a,b)=>a.data.localeCompare(b.data)).map(x=>({ic:hhT('piggy','#5E5CE6'),t:esc(x.desc),m:hhFmtD(x.data,{weekday:'short',day:'numeric'})+' · '+esc(x.cat),v:eur(x.importo)})))}
@@ -1382,15 +1404,15 @@ function renderStat(el){
   const day=new Date().getDate();const din=hhDaysIn(cm);const items=hhMonteMonth(cm);const tot=items.reduce((s,x)=>s+x.importo,0);
   const prevision=day?tot/day*din:0;const pm=prevMonthKey(cm);const prevSame=hhMonteMonth(pm,day).reduce((s,x)=>s+x.importo,0);
   const cum=[];let run=0;for(let d=1;d<=din;d++){run+=items.filter(x=>+x.data.slice(8,10)===d).reduce((s,x)=>s+x.importo,0);cum.push(d<=day?run:null);}
-  const pace=Array.from({length:din},(_,i)=>R.mese*(i+1)/din);const cats=hhCats(items);
-  const months=Array.from({length:12},(_,i)=>{const k=w.anno+'-'+String(i+1).padStart(2,'0');return ['GFMAMGLASOND'[i],hhMonteMonth(k).reduce((s,x)=>s+x.importo,0),k===cm?'#7D7BFF':null];});
+  const pace=Array.from({length:din},(_,i)=>R.mese*(i+1)/din);const cats=hhCats(items);const mN=MESI[+cm.slice(5,7)-1].toLowerCase();const lineTips=Array.from({length:din},(_,i)=>{const d=i+1;const it=items.filter(x=>+x.data.slice(8,10)===d);return d<=day?`${d} ${mN}\nquel giorno ${eur(it.reduce((s,x)=>s+x.importo,0))}\nda inizio mese ${eur(cum[i])}`+(R.mese?`\nritmo sostenibile ${eur0(pace[i])}`:'')+(it.length?'\n'+hhItemsTip(it,2):''):(R.mese?`${d} ${mN}\nritmo sostenibile ${eur0(pace[i])}`:'');});
+  const months=Array.from({length:12},(_,i)=>{const k=w.anno+'-'+String(i+1).padStart(2,'0');const it=hhMonteMonth(k);const v=it.reduce((s,x)=>s+x.importo,0);const cc=hhCats(it)[0];return ['GFMAMGLASOND'[i],v,k===cm?'#7D7BFF':null,`${MESI[i]} ${w.anno}\n${eur(v)} · ${it.length} ${it.length===1?'spesa':'spese'}`+(cc?`\ncategoria principale: ${cc[0]}`:'')+(it.length?'\n'+hhItemsTip(it,2):'')];});
   const past=months.filter((m,i)=>(w.anno+'-'+String(i+1).padStart(2,'0'))<cm&&m[1]>0);const mediaM=past.length?past.reduce((s,m)=>s+m[1],0)/past.length:0;
   const top=items.slice().sort((a,b)=>b.importo-a.importo).slice(0,5);
   el.innerHTML=head+`<div class="hh-g hh-g3">
     ${hhCard('Dal monte a '+MESI[+cm.slice(5,7)-1].toLowerCase(),eur(tot),`${items.length} ${items.length===1?'spesa':'spese'} · ${day} giorni`,{extra:R.mese?hhMeter(tot/R.mese*100,tot>R.mese?'#FF453A':'#7D7BFF'):''})}
     ${hhCard('Previsione fine mese','~'+eur0(prevision),R.mese?`a questo ritmo · puoi ${eur0(R.mese)} al mese`:'a questo ritmo',{vc:R.mese&&prevision>R.mese?'neg':'pos',extra:R.mese?`<span class="hh-delta ${prevision<=R.mese?'good':'bad'}">${eur0(Math.abs(R.mese-prevision))} ${prevision<=R.mese?'sotto':'sopra'} il ritmo</span>`:''})}
     ${hhCard('Stesso periodo del mese scorso',eur(prevSame),`1–${day} ${MESI[+pm.slice(5,7)-1].toLowerCase()}`,{extra:hhDelta(tot,prevSame,'')})}</div>
-  <div class="hh-cols"><div>${hhSect('Andamento del mese')}<div class="hh-card">${(()=>{const useP=hhRef([run,prevision],R.mese);return hhLine(useP?[{pts:pace,c:'#48484A',dash:1,w:1.6},{pts:cum,c:'#7D7BFF',w:2.8}]:[{pts:cum,c:'#7D7BFF',w:2.8}],{h:150,max:useP?Math.max(R.mese,run,1):Math.max(prevision,run,1)*1.1,labels:['1','8','15','22',String(din)]});})()}<div class="hh-note"><i class="ln"></i>speso dal monte <i class="dash" style="margin-left:10px"></i>ritmo sostenibile</div></div>
+  <div class="hh-cols"><div>${hhSect('Andamento del mese')}<div class="hh-card">${(()=>{const useP=hhRef([run,prevision],R.mese);return hhLine(useP?[{pts:pace,c:'#48484A',dash:1,w:1.6},{pts:cum,c:'#7D7BFF',w:2.8}]:[{pts:cum,c:'#7D7BFF',w:2.8}],{h:150,max:useP?Math.max(R.mese,run,1):Math.max(prevision,run,1)*1.1,labels:['1','8','15','22',String(din)],tips:lineTips});})()}<div class="hh-note"><i class="ln"></i>speso dal monte <i class="dash" style="margin-left:10px"></i>ritmo sostenibile</div></div>
     ${hhSect('Il tuo monte')}${ritmoRow}
     ${hhSect('Le più grandi del mese')}${hhList(top.map(x=>({ic:hhT('piggy','#5E5CE6'),t:esc(x.desc),m:hhFmtD(x.data,{day:'numeric',month:'short'})+' · '+esc(x.cat),v:eur(x.importo)})))}</div>
   <div>${hhSect('Per categoria')}<div class="hh-card">${cats.length?`<div class="hh-dwrap">${hhDonut(cats.slice(0,7),120,16,`<b>${eur0(tot)}</b><small>${cats.length} ${cats.length===1?'categoria':'categorie'}</small>`)}${hhLegend(cats.slice(0,7),tot)}</div>`:'<div class="hh-s">Nessuna spesa dal monte questo mese.</div>'}</div>
@@ -3045,7 +3067,19 @@ function showUndo(msg,fn){const t=document.getElementById('toast');undoFn=fn;t.i
 function doUndo(){if(undoFn){undoFn();undoFn=null;}document.getElementById('toast').classList.remove('show');clearTimeout(undoT);}
 /* ---- Tooltip grafici al tocco/clic ---- */
 function showChartTip(txt,x,y){let d=document.getElementById('chartTip');if(!d){d=document.createElement('div');d.id='chartTip';document.body.appendChild(d);}d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';d.style.display='block';clearTimeout(window._tipT);window._tipT=setTimeout(()=>{d.style.display='none';},2200);}
-document.addEventListener('click',function(e){const s=e.target;if(!s||(!s.ownerSVGElement&&(s.tagName!=='svg')))return;let tt=s.querySelector?s.querySelector('title'):null;if(!tt&&s.parentNode&&s.parentNode.querySelector)tt=s.parentNode.querySelector('title');if(tt&&tt.textContent)showChartTip(tt.textContent,e.clientX,e.clientY);});
+let hhTipSel=null,hhLastTouch=0;
+function hhTipTarget(t,ev){if(!t||!t.closest)return null;if(t.closest('#hhTip'))return null;const dn=t.closest('.hh-donut');if(dn&&ev){const svg=dn.querySelector('svg');const r=svg.getBoundingClientRect();const dx=ev.clientX-(r.left+r.width/2),dy=ev.clientY-(r.top+r.height/2);const f=((Math.atan2(dx,-dy)/(2*Math.PI))+1)%1;const arcs=[...svg.querySelectorAll('.hh-seg-arc')];const hit=arcs.find(a=>f>=+a.dataset.a0&&f<+a.dataset.a1);if(hit&&Math.hypot(dx,dy)>r.width*0.28)return hit;if(Math.hypot(dx,dy)<=r.width*0.28)return null;}let el=t.closest('[data-tip]');if(el)return el;
+  if(t.ownerSVGElement||t.tagName==='svg'){let tt=t.querySelector?t.querySelector(':scope > title'):null;let host=t;if(!tt&&t.parentNode&&t.parentNode.querySelector){tt=t.parentNode.querySelector(':scope > title');host=t.parentNode;}
+    if(tt&&tt.textContent){host.setAttribute('data-tip',tt.textContent.replace(/ · /g,'\n').replace(/: /,'\n'));tt.remove();return host;}}return null;}
+function hhTipShow(el,cx,cy){hhTipHide();let d=document.getElementById('hhTip');if(!d){d=document.createElement('div');d.id='hhTip';d.setAttribute('role','tooltip');document.body.appendChild(d);}
+  const L=(el.getAttribute('data-tip')||'').split('\n').filter(x=>x.trim()!=='');d.innerHTML=`<b>${esc(L[0]||'')}</b>`+L.slice(1).map(x=>`<div class="${/^•/.test(x)?'li':''}">${esc(x)}</div>`).join('');
+  d.style.display='block';d.style.left='0px';d.style.top='0px';const w=d.offsetWidth,h=d.offsetHeight;let x=Math.min(Math.max(8,cx-w/2),innerWidth-w-8);let y=cy-h-12;if(y<8)y=cy+18;d.style.left=x+'px';d.style.top=y+'px';
+  el.classList.add('hh-sel');const ch=el.parentElement&&el.parentElement.closest('.hh-chart,.hh-week,.hh-leg,svg');if(ch)ch.classList.add('hh-hasel');hhTipSel={el,ch};}
+function hhTipHide(){const d=document.getElementById('hhTip');if(d)d.style.display='none';if(hhTipSel){hhTipSel.el.classList.remove('hh-sel');if(hhTipSel.ch)hhTipSel.ch.classList.remove('hh-hasel');hhTipSel=null;}}
+document.addEventListener('touchstart',()=>{hhLastTouch=Date.now();},{passive:true,capture:true});
+document.addEventListener('mouseover',e=>{if(Date.now()-hhLastTouch<900)return;const el=hhTipTarget(e.target,e);if(el){if(hhTipSel&&hhTipSel.el===el)return;const r=el.getBoundingClientRect();hhTipShow(el,r.left+r.width/2,Math.max(r.top,e.clientY-40));}else if(hhTipSel)hhTipHide();});
+document.addEventListener('click',e=>{const el=hhTipTarget(e.target,e);if(el){if(hhTipSel&&hhTipSel.el===el&&Date.now()-hhLastTouch<900){hhTipHide();return;}hhTipShow(el,e.clientX,e.clientY-8);}else hhTipHide();},true);
+window.addEventListener('scroll',()=>{if(hhTipSel)hhTipHide();},{passive:true,capture:true});
 /* ---- Ricerca/filtro tabelle ---- */
 function filterRows(input,tbodyId){const q=(input.value||'').trim().toLowerCase();const tb=document.getElementById(tbodyId);if(!tb)return;Array.from(tb.children).forEach(tr=>{tr.style.display=(!q||(tr.textContent||'').toLowerCase().includes(q))?'':'none';});const tl=tb.closest('table')&&tb.closest('table').nextElementSibling;if(tl&&tl.classList.contains('hh-tl'))tl.querySelectorAll('.hh-row').forEach(r=>{r.style.display=(!q||(r.textContent||'').toLowerCase().includes(q))?'':'none';});}
 /* ---- Swipe-per-eliminare (mobile) ---- */
