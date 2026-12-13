@@ -371,19 +371,22 @@ html.light .conto-main{background:linear-gradient(135deg,#f4f8ff,#ffffff);box-sh
 /* ===== iPhone Duo ===== */
 .duo-rail{display:none}
 /* Chiuso: i pulsanti vivono DENTRO la striscia di destra di iOS (safe-area destra), sotto ora/batteria, partendo dal basso */
-:root{--sar:env(safe-area-inset-right,0px)}
+:root{--sar:env(safe-area-inset-right,0px);--rail-w:52px;--rail-r:2px;--main-pr:62px;--rail-top:auto}
 body.duo-closed .topbar,body.duo-closed .bottomnav,body.duo-closed #fab{display:none!important}
 body.duo-closed .voicebar{display:none!important}
-body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:calc(max(var(--sar),64px) + 8px)!important;width:auto!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
-body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) calc(max(var(--sar),64px) + 10px) calc(20px + env(safe-area-inset-bottom)) 14px!important}
-body.duo-closed .duo-rail{display:flex;position:fixed;top:0;right:0;bottom:0;width:max(var(--sar),64px);padding:40vh 0 calc(10px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;background:transparent;z-index:55}
-.duo-rail button{width:56px;height:44px;border:none;border-radius:12px;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;line-height:1;gap:2px;cursor:pointer;font-family:inherit;flex:0 0 auto}
-.duo-rail button small{font-size:9px;font-weight:600}
-.duo-rail button.on{background:#1d2b3d;color:var(--txt)}
+body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:var(--main-pr)!important;width:auto!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) var(--main-pr) calc(20px + env(safe-area-inset-bottom)) 14px!important}
+body.duo-closed .duo-rail{display:flex;position:fixed;top:0;bottom:0;right:var(--rail-r);width:var(--rail-w);padding:0 0 calc(18px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:transparent;z-index:55;pointer-events:none}
+body.duo-closed.rail-strip .duo-rail{justify-content:flex-start;padding-top:var(--rail-top);padding-right:12px;box-sizing:border-box}
+.duo-rail .rail-pill{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:30px;background:rgba(40,46,54,.92);border:1px solid rgba(255,255,255,.07);box-shadow:0 4px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+[data-theme="light"] .duo-rail .rail-pill{background:rgba(255,255,255,.92);border-color:rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.duo-rail button{width:42px;height:42px;border:none;border-radius:50%;background:none;color:var(--txt);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer;font-family:inherit;flex:0 0 auto;padding:0}
+.duo-rail button.on{background:rgba(255,255,255,.14)}
 [data-theme="light"] .duo-rail button.on{background:#e6eefa}
-.duo-rail .rail-plus{background:var(--green);color:#fff;border-radius:50%;width:48px;height:48px;font-size:28px;margin-top:6px}
-.duo-rail .rail-mic{background:var(--accent);color:#fff;border-radius:50%;width:48px;height:48px;font-size:21px;margin-top:6px}
-body.duo-closed .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:calc(max(var(--sar),64px) + 8px)!important}
+.duo-rail .rail-plus{font-size:30px;font-weight:300;color:var(--txt)}
+.duo-rail .rail-mic{font-size:19px}
+.duo-rail .rail-more{font-size:18px;font-weight:700;letter-spacing:1px}
+body.duo-closed .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:var(--main-pr)!important}
 /* Aperto: menu laterale stile iPad + contenuti su 2 colonne */
 body.duo-open .topbar,body.duo-open .bottomnav,body.duo-open .drawer-backdrop,body.duo-open #fab{display:none!important}
 body.duo-open .shell{flex-direction:row!important}
@@ -474,14 +477,18 @@ body.duo-open #view .conto-side{display:flex;flex-direction:column;gap:10px}
 </div>
 <button id="fab" onclick="openQuickAdd()" title="Nuovo inserimento" aria-label="Nuovo inserimento">+</button>
 <nav class="duo-rail" id="duoRail" aria-label="Pulsanti">
-  <button data-v="__altro" onclick="toggleDrawer()">⋯<small>Altro</small></button>
-  <button data-v="conto" onclick="goTo('conto')">🏦<small>Conto</small></button>
-  <button data-v="fatture" onclick="goTo('fatture')">🧾<small class="rail-flbl">Fatture</small></button>
-  <button data-v="bonus" onclick="goTo('bonus')">🎁<small>Bonus</small></button>
-  <button data-v="spese" onclick="goTo('spese')">🛒<small>Spese</small></button>
-  <button data-v="dashboard" onclick="goTo('dashboard')">◧<small>Home</small></button>
-  <button class="rail-mic" onclick="voiceToggle()" aria-label="Parla per registrare una spesa">🎙️</button>
-  <button class="rail-plus" onclick="openQuickAdd()" aria-label="Nuovo inserimento">+</button>
+  <div class="rail-pill rail-act">
+    <button class="rail-plus" onclick="openQuickAdd()" aria-label="Nuovo inserimento" title="Nuovo inserimento">+</button>
+    <button class="rail-mic" onclick="voiceToggle()" aria-label="Parla per registrare una spesa" title="Parla">🎙️</button>
+  </div>
+  <div class="rail-pill rail-nav">
+    <button data-v="dashboard" onclick="goTo('dashboard')" aria-label="Home" title="Home">🏠</button>
+    <button data-v="spese" onclick="goTo('spese')" aria-label="Spese" title="Spese">🛒</button>
+    <button data-v="bonus" onclick="goTo('bonus')" aria-label="Bonus" title="Bonus">🎁</button>
+    <button data-v="fatture" class="rail-fbtn" onclick="goTo('fatture')" aria-label="Fatture" title="Fatture">🧾</button>
+    <button data-v="conto" onclick="goTo('conto')" aria-label="Conto imposte" title="Conto imposte">🏦</button>
+    <button data-v="__altro" class="rail-more" onclick="toggleDrawer()" aria-label="Altro" title="Altro">⋯</button>
+  </div>
 </nav>
 <div class="voicebar" id="voiceBar" onclick="voiceToggle()" role="button" tabindex="0" aria-label="Parla per registrare una spesa">
   <button class="vb-mic" id="vbMic" onclick="event.stopPropagation();voiceToggle()" aria-label="Parla">🎤</button>
@@ -737,7 +744,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v72';
+const DUOKEY='hophop_duo';const APPVER='v73';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -760,8 +767,24 @@ function duoDetect(){
   if(mn>=560&&mn<=740&&mx>=780&&mx<=1000&&mx/mn>=1.2&&mx/mn<=1.65)return 'open';
   return '';
 }
-function duoDiagTxt(){const d=duoInfo();const m=duoDetect();return 'Schermo '+Math.round(d.sw)+'×'+Math.round(d.sh)+' · finestra '+d.vw+'×'+d.vh+' · touch '+(d.coarse?'sì':'no')+' → '+(m==='closed'?'Duo chiuso':m==='open'?'Duo aperto':'layout normale')+' · '+APPVER;}
-function applyDuo(){const m=duoDetect();document.body.classList.toggle('duo-closed',m==='closed');document.body.classList.toggle('duo-open',m==='open');duoMark();}
+function duoDiagTxt(){const d=duoInfo();const m=duoDetect();return 'Schermo '+Math.round(d.sw)+'×'+Math.round(d.sh)+' · finestra '+d.vw+'×'+d.vh+' · touch '+(d.coarse?'sì':'no')+' · bordo dx '+Math.round(duoSar())+' · scarto '+duoGap()+' → '+(m==='closed'?'Duo chiuso (tasti: '+({out:'striscia iOS',safe:'zona sicura',in:'finestra'})[duoRailMode().mode]+')':m==='open'?'Duo aperto':'layout normale')+' · '+APPVER;}
+const DUORAILKEY='hophop_duo_rail';
+function duoRailPref(){try{return localStorage.getItem(DUORAILKEY)||'strip';}catch(e){return 'strip';}}
+function duoSar(){const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding-right:env(safe-area-inset-right,0px)';document.body.appendChild(t);const v=parseFloat(getComputedStyle(t).paddingRight)||0;t.remove();return v;}
+function duoGap(){const d=duoInfo();const sw=(window.innerWidth<window.innerHeight)?d.sw:d.sh;return Math.round(sw-window.innerWidth);}
+function duoRailMode(){const sar=duoSar(),gap=duoGap();
+  if(duoRailPref()==='in')return {mode:'in',sar,gap};
+  if(sar>=30)return {mode:'safe',sar,gap};
+  if(gap>=40&&gap<=140)return {mode:'out',sar,gap};
+  return {mode:'in',sar,gap};}
+function applyDuoRail(){const r=document.documentElement.style,b=document.body;const rm=duoRailMode();
+  const top=Math.max(8,Math.min(252,window.innerHeight-420))+'px';
+  if(rm.mode==='out'){r.setProperty('--rail-w',rm.gap+'px');r.setProperty('--rail-r',(-rm.gap)+'px');r.setProperty('--main-pr','12px');r.setProperty('--rail-top',top);}
+  else if(rm.mode==='safe'){r.setProperty('--rail-w',rm.sar+'px');r.setProperty('--rail-r','0px');r.setProperty('--main-pr',(rm.sar+10)+'px');r.setProperty('--rail-top',top);}
+  else{r.setProperty('--rail-w','52px');r.setProperty('--rail-r','2px');r.setProperty('--main-pr','62px');r.setProperty('--rail-top','auto');}
+  b.classList.toggle('rail-strip',rm.mode!=='in');return rm;}
+function setDuoRailPref(v){try{localStorage.setItem(DUORAILKEY,v);}catch(e){}applyDuo();{const dg=document.getElementById('duoDiag');if(dg)dg.textContent=duoDiagTxt();}toast(v==='in'?'Tasti: dentro la finestra dell\'app':'Tasti: nella striscia di iOS');}
+function applyDuo(){const m=duoDetect();document.body.classList.toggle('duo-closed',m==='closed');document.body.classList.toggle('duo-open',m==='open');if(m==='closed')applyDuoRail();duoMark();}
 function duoMark(){const v=document.getElementById('view');if(!v)return;const cards=[...v.children].filter(c=>c.classList.contains('card'));
   cards.forEach(c=>{c.classList.remove('duo-wide');const h=(c.querySelector('h3')||{}).innerText||'';if(c.querySelector('.rtable,table')||/Stato del mese/.test(h)||cards.length<2)c.classList.add('duo-wide');});
   let run=[];const flush=()=>{if(run.length%2===1)run[run.length-1].classList.add('duo-wide');run=[];};
@@ -774,7 +797,7 @@ const VIEWS_SEMPLICI=['dashboard','fatture','spese','conto','impostazioni'];
 function isSemplice(){const w=(currentUser!=null&&state.workspaces)?state.workspaces[currentUser]:null;return !!(w&&w.modo==='semplice');}
 function applyMode(){const sm=isSemplice();document.body.classList.toggle('mode-semplice',sm);
   document.querySelectorAll('#nav button,.bottomnav button,.duo-rail button[data-v]').forEach(b=>{b.style.display=(sm&&b.dataset.v!=='__altro'&&!VIEWS_SEMPLICI.includes(b.dataset.v))?'none':'';});
-  {const rf=document.querySelector('.rail-flbl');if(rf)rf.textContent=sm?'Entrate':'Fatture';}
+  {const rf=document.querySelector('.rail-fbtn');if(rf){rf.title=rf.ariaLabel=sm?'Entrate':'Fatture';rf.setAttribute('aria-label',rf.title);}}
   const bl=document.querySelector('.bottomnav button[data-v="dashboard"] .blbl');if(bl)bl.textContent='Home';
   const nf=document.querySelector('#nav button[data-v="fatture"] span:not(.ic)');if(nf)nf.textContent=sm?'Entrate':'Fatture';const bf=document.querySelector('.bottomnav button[data-v="fatture"] .blbl');if(bf)bf.textContent=sm?'Entrate':'Fatture';}
 /* ============ NAV ============ */
@@ -2308,6 +2331,7 @@ function renderImpostazioni(el){
       <button type="button" data-fs="2" aria-pressed="${fscale==='2'?'true':'false'}" onclick="setFontScale('2')" style="font-size:18px">A++</button>
     </div>
     <div class="fld" style="margin-top:12px;max-width:360px"><label>Layout iPhone Duo (su questo dispositivo)</label><select onchange="setDuoPref(this.value)">${['auto','on','off'].map(v=>`<option value="${v}" ${duoPref()===v?'selected':''}>${v==='auto'?'Automatico (riconosce aperto/chiuso)':v==='on'?'Sempre attivo':'Disattivato'}</option>`).join('')}</select></div>
+    <div class="fld" style="margin-top:10px;max-width:360px"><label>Duo chiuso: dove mettere i tasti</label><select onchange="setDuoRailPref(this.value)">${['strip','in'].map(v=>`<option value="${v}" ${duoRailPref()===v?'selected':''}>${v==='strip'?'Nella striscia di iOS (come Instagram)':'Dentro la finestra dell\'app'}</option>`).join('')}</select></div>
     <div style="font-size:11px;color:var(--muted);margin-top:6px" id="duoDiag">${duoDiagTxt()}</div>
   </div>
   <div class="card only-full" data-cat="plan"><h3>🧩 Composizione fabbisogno mensile</h3><div class="desc">Le voci in cui si suddividono i ${eur(w.fabbisognoMensile)} mensili. Tipo "bonus" = va nei salvadanai; "→ settimanali" = alimenta il budget settimanale.<br><b>Le modifiche non sono retroattive:</b> se cambi un importo qui vale dal mese in corso in poi. Con 📅 imposti variazioni future (es. da novembre 150 €, da gennaio 300 €) e vedi lo storico.</div>
