@@ -390,46 +390,41 @@ body.duo-closed .toast{bottom:calc(74px + env(safe-area-inset-bottom))!important
 /* Aperto: menu laterale stile iPad + contenuti su 2 colonne */
 body.duo-open .topbar,body.duo-open .bottomnav,body.duo-open .drawer-backdrop,body.duo-open #fab{display:none!important}
 body.duo-open .shell{flex-direction:row!important}
-body.duo-open .sidebar{position:sticky!important;transform:none!important;top:0;height:100vh;width:64px!important;flex:0 0 64px;padding:14px 6px!important;border-right:1px solid var(--line);overflow-y:auto}
+body.duo-open .sidebar{position:fixed!important;transform:none!important;top:0;left:0;bottom:0;height:auto!important;width:64px!important;flex:0 0 64px;z-index:40;background:var(--panel);padding:14px 6px!important;border-right:1px solid var(--line);overflow-y:auto}
 body.duo-open .sidebar .brand b,body.duo-open .sidebar .brand span,body.duo-open .sidebar .nav button span:not(.ic),body.duo-open .sidebar .side-foot{display:none!important}
 body.duo-open .sidebar .nav{flex-direction:column!important;gap:2px}
 body.duo-open .sidebar .nav button{justify-content:center;padding:11px 0!important}
-body.duo-open .main{padding:calc(env(safe-area-inset-top) + 18px) 16px calc(100px + env(safe-area-inset-bottom)) 16px!important;max-width:none!important}
+body.duo-open .main{margin-left:64px;width:auto!important;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(100px + env(safe-area-inset-bottom)) 16px!important;max-width:none!important}
 body.duo-open .voicebar{left:calc(50% + 32px)!important;width:calc(100vw - 96px)!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
 body.duo-open #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;align-content:start}
 body.duo-open #view>*{min-width:0}
 body.duo-open #view>:not(.card),body.duo-open #view>.card.duo-wide{grid-column:1/-1}
 body.duo-open #view>.card{margin:0!important}
-body.duo-open #view>.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.duo-open #view>.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 body.duo-open #view .card .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.duo-open #view>.card.duo-wide .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.duo-open #view .conto-hero{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:14px}
 body.duo-open #view .conto-side{display:flex;flex-direction:column;gap:10px}
-/* Duo aperto: tabelle come schede (niente sbordi che fanno rimpicciolire la pagina) */
+body.duo-open:not([data-view="dashboard"]) .voicebar{display:none!important}
+/* Duo aperto: niente sbordi; le tabelle troppo larghe diventano righe compatte */
 body.duo-open,body.duo-open #app{max-width:100%;overflow-x:hidden}
 body.duo-open .card{overflow-x:auto}
-body.duo-open th,body.duo-open td{padding:8px 6px;font-size:13px}
-body.duo-open table.rtable thead{display:none}
-body.duo-open table.rtable tr{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;padding:12px 13px;background:var(--panel2)}
-body.duo-open table.rtable tr:hover td{background:none}
-body.duo-open table.rtable td{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:none;padding:0;text-align:left;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
-body.duo-open table.rtable td.num{text-align:left}
-body.duo-open table.rtable td::before{content:attr(data-label);color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;margin-bottom:1px}
-body.duo-open table.rtable td:empty{display:none}
-body.duo-open table.rtable td.sm-hide{display:none}
-body.duo-open table.rtable td.sm-full{grid-column:1 / -1}
-body.duo-open table.rtable td[data-label=""]{grid-column:1 / -1;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
-body.duo-open table.rtable td[data-label=""]::before{display:none}
-body.duo-open table.rtable td.sm-title{display:flex;grid-column:1 / -1;order:-2;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:700;color:var(--txt);padding:0 74px 9px 0;margin-bottom:4px;border-bottom:1px solid var(--line);white-space:normal;text-transform:none;letter-spacing:0}
-body.duo-open table.rtable td.sm-title::before{display:none}
-body.duo-open table.rtable td.sm-actions{position:absolute;top:10px;right:11px;grid-column:auto;flex-direction:row;align-items:center;gap:6px;margin:0;padding:0}
-body.duo-open table.rtable td.sm-actions::before{display:none}
-body.duo-open table.rtable td.sm-actions .btn-txt{display:none}
-body.duo-open table.rtable td.sm-actions .mini-btn{margin-left:0;font-size:14px;padding:5px 9px}
-body.duo-open table.rtable tr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-body.duo-open table.rtable,body.duo-open table.rtable tbody{display:block;width:100%}
-body.duo-open table.rtable td.sm-hide{display:flex}
-body.duo-open table.rtable td.sm-hide:empty{display:none}
+body.duo-open th,body.duo-open td{padding:9px 7px;font-size:13.5px}
+body.duo-open table.rtable.duo-list,body.duo-open table.rtable.duo-list tbody{display:block;width:100%}
+body.duo-open table.rtable.duo-list thead{display:none}
+body.duo-open table.rtable.duo-list tr{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 22px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:12px 14px;background:var(--panel2)}
+body.duo-open table.rtable.duo-list tr:hover td{background:none}
+body.duo-open table.rtable.duo-list td{display:block;border:none;padding:0;text-align:left;font-size:14px;min-width:0;max-width:100%;overflow-wrap:anywhere;position:static}
+body.duo-open table.rtable.duo-list td.num{text-align:left}
+body.duo-open table.rtable.duo-list td::before{display:block;margin-bottom:2px;content:attr(data-label);color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+body.duo-open table.rtable.duo-list td:empty{display:none}
+body.duo-open table.rtable.duo-list td.sm-title{display:flex!important;flex:1 1 100%;order:-2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:var(--txt);padding:0 0 8px;border-bottom:1px solid var(--line);white-space:normal;text-transform:none;letter-spacing:0}
+body.duo-open table.rtable.duo-list td.sm-title::before{display:none}
+body.duo-open table.rtable.duo-list td.sm-title~td.sm-actions{position:absolute;top:9px;right:12px}
+body.duo-open table.rtable.duo-list tr:has(td.sm-actions) td.sm-title{padding-right:150px}
+body.duo-open table.rtable.duo-list td[data-label=""],body.duo-open table.rtable.duo-list td[data-label="Azioni"],body.duo-open table.rtable.duo-list td.sm-actions,body.duo-open table.rtable.duo-list td:has(> button),body.duo-open table.rtable.duo-list td:has(> .mini-btn){display:flex;flex-direction:row;align-items:center;gap:6px;margin-left:auto;align-self:center;white-space:nowrap}
+body.duo-open table.rtable.duo-list td[data-label=""]::before,body.duo-open table.rtable.duo-list td[data-label="Azioni"]::before,body.duo-open table.rtable.duo-list td.sm-actions::before,body.duo-open table.rtable.duo-list td:has(> button)::before,body.duo-open table.rtable.duo-list td:has(> .mini-btn)::before{display:none}
+body.duo-open table.rtable.duo-list td .mini-btn,body.duo-open table.rtable.duo-list td .btn-sm{margin:0!important}
 
 </style>
 </head>
@@ -770,7 +765,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v76';
+const DUOKEY='hophop_duo';const APPVER='v77';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -809,8 +804,9 @@ function applyDuoRail(){const r=document.documentElement.style,b=document.body;c
   else{r.setProperty('--rail-w','52px');r.setProperty('--rail-r','2px');r.setProperty('--main-pr','62px');r.setProperty('--rail-top','auto');}
   b.classList.toggle('rail-strip',rm.mode!=='in');return rm;}
 function setDuoRailPref(v){try{localStorage.setItem(DUORAILKEY,v);}catch(e){}applyDuo();{const dg=document.getElementById('duoDiag');if(dg)dg.textContent=duoDiagTxt();}toast(v==='in'?'Tasti: dentro la finestra dell\'app':'Tasti: nella striscia di iOS');}
+function duoTables(v){const open=document.body.classList.contains('duo-open');v.querySelectorAll('table.rtable').forEach(t=>t.classList.remove('duo-list'));if(!open)return;v.querySelectorAll('table.rtable').forEach(t=>{const c=t.parentElement;if(c&&t.offsetWidth>c.clientWidth+2)t.classList.add('duo-list');});}
 function applyDuo(){const m=duoDetect();document.body.classList.toggle('duo-closed',m==='closed');document.body.classList.toggle('duo-open',m==='open');if(m==='closed')applyDuoRail();duoMark();}
-function duoMark(){const v=document.getElementById('view');if(!v)return;const cards=[...v.children].filter(c=>c.classList.contains('card'));
+function duoMark(){const v=document.getElementById('view');if(!v)return;duoTables(v);const cards=[...v.children].filter(c=>c.classList.contains('card'));
   cards.forEach(c=>{c.classList.remove('duo-wide');const h=(c.querySelector('h3')||{}).innerText||'';if(c.querySelector('.rtable,table')||/Stato del mese/.test(h)||cards.length<2)c.classList.add('duo-wide');});
   let run=[];const flush=()=>{if(run.length%2===1)run[run.length-1].classList.add('duo-wide');run=[];};
   [...v.children].forEach(c=>{if(c.classList.contains('card')&&!c.classList.contains('duo-wide'))run.push(c);else flush();});flush();}
@@ -847,7 +843,7 @@ function initApp(){
 function toggleDrawer(){const s=document.querySelector('.sidebar');const bd=document.getElementById('drawerBackdrop');if(s)s.classList.toggle('open');if(bd)bd.classList.toggle('open');}
 function closeDrawer(){const s=document.querySelector('.sidebar');const bd=document.getElementById('drawerBackdrop');if(s)s.classList.remove('open');if(bd)bd.classList.remove('open');}
 function setTopTitle(b){const t=document.getElementById('topbarTitle');if(t&&b){const sp=b.querySelector('span:not(.ic)');if(sp)t.textContent=sp.textContent;}}
-function render(){const sm=isSemplice();if(sm&&!VIEWS_SEMPLICI.includes(view))view='dashboard';({dashboard:sm?renderHomeSemplice:renderDashboard,fatture:renderFatture,conto:renderConto,ordinario:renderOrdinario,spese:sm?renderSpeseSemplice:renderSpese,programmati:renderProgrammati,bonus:renderBonus,straordinario:renderStraordinario,proiezione:renderProiezione,stat:renderStat,deducibili:renderDeducibili,impostazioni:renderImpostazioni}[view]||renderDashboard)(document.getElementById('view'));duoMark();}
+function render(){const sm=isSemplice();if(sm&&!VIEWS_SEMPLICI.includes(view))view='dashboard';document.body.dataset.view=view;({dashboard:sm?renderHomeSemplice:renderDashboard,fatture:renderFatture,conto:renderConto,ordinario:renderOrdinario,spese:sm?renderSpeseSemplice:renderSpese,programmati:renderProgrammati,bonus:renderBonus,straordinario:renderStraordinario,proiezione:renderProiezione,stat:renderStat,deducibili:renderDeducibili,impostazioni:renderImpostazioni}[view]||renderDashboard)(document.getElementById('view'));duoMark();}
 function pageHead(title,sub){const w=W();return `<div class="page-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="regime-pill">${esc(state.utenti[currentUser].nome)} · ${w.regimeAttivo} · ${w.anno}</span></div>`;}
 function goTo(v){if(isSemplice()&&!VIEWS_SEMPLICI.includes(v))v='dashboard';view=v;document.querySelectorAll('#nav button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.v===v));document.querySelectorAll('.duo-rail button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));setTopTitle(document.querySelector('#nav button[data-v="'+v+'"]'));closeDrawer();render();}
 
