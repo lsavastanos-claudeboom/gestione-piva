@@ -751,6 +751,7 @@ body.duo-open .hh-cols.hh-top>div+div,body.duo-closed .hh-cols.hh-top>div+div{ma
 @media(max-width:640px){.hh-home{display:flex!important;flex-direction:column}.hh-home>div{display:contents}}
 body.duo-closed .hh-home,body.duo-open .hh-home{display:flex!important;flex-direction:column}
 body.duo-closed .hh-home>div,body.duo-open .hh-home>div{display:contents}
+.hh-home{align-items:stretch!important}.hh-home .hh-blk{width:100%;min-width:0}
 .hh-home .b-hero{order:1}.hh-home .b-riep{order:2}.hh-home .b-monte{order:3}.hh-home .b-prog{order:4}.hh-home .b-ult{order:5}
 .hh-home .hh-blk>.hh-sect:first-child{margin-top:26px}
 @media(min-width:641px){body:not(.duo-open):not(.duo-closed) .hh-home .hh-blk:first-child>.hh-sect:first-child{margin-top:0}}
@@ -1101,7 +1102,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v83';
+const DUOKEY='hophop_duo';const APPVER='v84';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -1182,7 +1183,7 @@ function closeDrawer(){const s=document.querySelector('.sidebar');const bd=docum
 function setTopTitle(b){const t=document.getElementById('topbarTitle');if(t&&b){const sp=b.querySelector(':scope > span:not(.ic)');if(sp)t.textContent=sp.textContent;}}
 function render(){const sm=isSemplice();if(sm&&!VIEWS_SEMPLICI.includes(view))view='dashboard';document.body.dataset.view=view;({dashboard:sm?renderHomeSemplice:renderDashboard,fatture:renderFatture,conto:renderConto,ordinario:renderOrdinario,spese:sm?renderSpeseSemplice:renderSpese,programmati:renderProgrammati,bonus:renderBonus,straordinario:renderStraordinario,proiezione:renderProiezione,stat:renderStat,deducibili:renderDeducibili,impostazioni:renderImpostazioni}[view]||renderDashboard)(document.getElementById('view'));duoMark();hhMarkTabs(view);}
 /* pageHead: vedi v82 */
-function goTo(v){if(isSemplice()&&!VIEWS_SEMPLICI.includes(v))v='dashboard';view=v;document.querySelectorAll('#nav button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.v===v));document.querySelectorAll('.duo-rail button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));setTopTitle(document.querySelector('#nav button[data-v="'+v+'"]'));closeDrawer();render();}
+function goTo(v){if(isSemplice()&&!VIEWS_SEMPLICI.includes(v))v='dashboard';const hhNewPage=(v!==view);view=v;document.querySelectorAll('#nav button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.v===v));document.querySelectorAll('.duo-rail button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));setTopTitle(document.querySelector('#nav button[data-v="'+v+'"]'));closeDrawer();render();if(hhNewPage){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;const m=document.getElementById('view');if(m)m.scrollTop=0;}catch(e){}}}
 
 /* ============ AGGREGAZIONI ============ */
 function totali(){
