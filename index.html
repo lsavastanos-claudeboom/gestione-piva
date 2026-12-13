@@ -694,6 +694,58 @@ html.light #hhTip{background:rgba(255,255,255,.98);color:#000;border-color:rgba(
 .hh-hit{fill:transparent}.hh-hit.hh-sel{fill:rgba(255,255,255,.08)}html.light .hh-hit.hh-sel{fill:rgba(0,0,0,.06)}
 .hh-meter{cursor:pointer;padding:0;}
 #chartTip{display:none!important}
+/* v82 */
+.hh-ph{margin-bottom:18px}
+.hh-sub{display:none;font-size:14.5px;color:var(--muted);margin-top:4px}
+@media(min-width:900px){body:not(.duo-open):not(.duo-closed) .hh-sub{display:block}}
+.hh-top{margin-bottom:18px}
+.hh-g4{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.hh-g4{grid-template-columns:1fr 1fr}}
+body.duo-open .hh-g4,body.duo-closed .hh-g4{grid-template-columns:1fr 1fr}
+@media(max-width:640px){.hh-g4 .hh-v{font-size:21px}.hh-g4 .hh-card{padding:15px}}
+.hh-big{font-size:36px!important;letter-spacing:-1.2px!important}
+@media(max-width:640px){.hh-big{font-size:32px!important}}
+.hh-violet{color:var(--violet)!important}
+.hh-cols.hh-top>div>.hh-g{height:100%}
+@media(min-width:641px){body:not(.duo-open):not(.duo-closed) .hh-cols.hh-top{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+@media(max-width:640px){.hh-cols.hh-top>div+div{margin-top:12px}}
+body.duo-open .hh-cols.hh-top>div+div,body.duo-closed .hh-cols.hh-top>div+div{margin-top:12px}
+.card .desc{display:none}
+.card.show-desc .desc{display:block;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:-4px 0 14px}
+.hh-info{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--muted);font:italic 700 11px/1 Georgia,serif;margin-left:8px;display:inline-grid;place-items:center;padding:0;vertical-align:2px;flex:0 0 auto}
+.card.show-desc .hh-info{background:var(--accent);border-color:var(--accent);color:#fff}
+.card-head h3,.card>h3{font-size:19px!important;font-weight:700!important;letter-spacing:-.4px}
+.hh-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin-top:14px}
+.hh-stack b{display:block;min-width:3px;cursor:pointer}
+.hh-stackleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.hh-stackleg span{display:inline-flex;align-items:center;gap:5px}.hh-stackleg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.hh-split{padding:14px 16px}
+.hh-splitleg{margin-top:10px}
+.hh-sr{display:grid;grid-template-columns:10px 1fr auto;gap:9px;align-items:center;font-size:14.5px;padding:5px 0}.hh-sr i{width:10px;height:10px;border-radius:3px}.hh-sr b{font-weight:600}
+.hh-sr:first-child span{font-weight:600}
+.hh-calc{margin-top:10px}.hh-calc summary{font-size:13.5px;color:var(--accent);cursor:pointer;list-style:none}.hh-calc summary::-webkit-details-marker{display:none}
+.hh-calc .calc-box{margin-top:10px}
+.hh-bq+.hh-bq{margin-top:14px;padding-top:14px;border-top:.5px solid var(--hh-sep)}
+.hh-bqh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hh-bqh small{display:block;font-size:12px;color:var(--muted);font-weight:400}.hh-bqh b{font-weight:600;font-size:15px}
+.hh-bqin{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.hh-bqin input{width:96px;text-align:right;background:var(--panel2)!important;border:none!important;border-radius:8px;color:var(--txt);padding:7px 9px;font-size:15px;font-family:inherit}
+.hh-range{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;margin:12px 0 2px;background:linear-gradient(90deg,var(--c,#0A84FF) var(--p,0%),var(--panel2) var(--p,0%))}
+.hh-range::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer}
+.hh-range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:none}
+.hh-fr select{flex:1;min-width:0;background:none!important;border:none!important;color:var(--muted);text-align:right;text-align-last:right;font-size:16px;padding:12px 0;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.hh-fr select option{color:#000}
+.hh-foot-note{font-size:13px;color:var(--muted);margin:10px 14px 4px;line-height:1.4}
+.hh-del{color:var(--red)!important}
+.hh-fx .bonus-badge{margin-top:12px;border-radius:12px}
+.hh-fx .alloc-row{gap:8px}
+/* voce: pannello in basso */
+@media(max-width:640px){
+  body.vb-active .voicebar{left:8px!important;right:8px!important;width:auto!important;transform:none!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:26px!important;padding:16px 16px 16px 14px!important;background:linear-gradient(160deg,#16213A,#0E0E14)!important;border:.5px solid rgba(10,132,255,.35)!important;box-shadow:0 -10px 40px rgba(0,0,0,.6),0 0 40px rgba(10,132,255,.18)!important;min-height:92px;z-index:90!important}
+  body.vb-active .voicebar .vb-text{font-size:18px!important;font-weight:600;white-space:normal!important;line-height:1.3}
+  body.vb-active .voicebar .vb-go{width:58px!important;height:58px!important;box-shadow:0 0 28px rgba(10,132,255,.55)}
+  body.vb-active .bottomnav{opacity:.25}
+}
 </style>
 </head>
 <body>
@@ -1040,7 +1092,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v81';
+const DUOKEY='hophop_duo';const APPVER='v82';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -1084,7 +1136,7 @@ function applyDuo(){const m=duoDetect();document.body.classList.toggle('duo-clos
 function duoMark(){const v=document.getElementById('view');if(!v)return;duoTables(v);const cards=[...v.children].filter(c=>c.classList.contains('card'));
   cards.forEach(c=>{c.classList.remove('duo-wide');const h=(c.querySelector('h3')||{}).innerText||'';if(c.querySelector('.rtable,table')||/Stato del mese/.test(h)||cards.length<2)c.classList.add('duo-wide');});
   let run=[];const flush=()=>{if(run.length%2===1)run[run.length-1].classList.add('duo-wide');run=[];};
-  [...v.children].forEach(c=>{if(c.classList.contains('card')&&!c.classList.contains('duo-wide'))run.push(c);else flush();});flush();hhListify(v);}
+  [...v.children].forEach(c=>{if(c.classList.contains('card')&&!c.classList.contains('duo-wide'))run.push(c);else flush();});flush();hhPolish(v);hhListify(v);}
 
 function setDuoPref(v){try{localStorage.setItem(DUOKEY,v);}catch(e){}applyDuo();{const dg=document.getElementById('duoDiag');if(dg)dg.textContent=duoDiagTxt();}toast(v==='auto'?'Layout Duo: automatico':v==='on'?'Layout Duo: sempre attivo':'Layout Duo: disattivato');}
 window.addEventListener('resize',()=>{clearTimeout(window.__duoT);window.__duoT=setTimeout(applyDuo,120);});
@@ -1120,7 +1172,7 @@ function toggleDrawer(){const s=document.querySelector('.sidebar');const bd=docu
 function closeDrawer(){const s=document.querySelector('.sidebar');const bd=document.getElementById('drawerBackdrop');if(s)s.classList.remove('open');if(bd)bd.classList.remove('open');}
 function setTopTitle(b){const t=document.getElementById('topbarTitle');if(t&&b){const sp=b.querySelector(':scope > span:not(.ic)');if(sp)t.textContent=sp.textContent;}}
 function render(){const sm=isSemplice();if(sm&&!VIEWS_SEMPLICI.includes(view))view='dashboard';document.body.dataset.view=view;({dashboard:sm?renderHomeSemplice:renderDashboard,fatture:renderFatture,conto:renderConto,ordinario:renderOrdinario,spese:sm?renderSpeseSemplice:renderSpese,programmati:renderProgrammati,bonus:renderBonus,straordinario:renderStraordinario,proiezione:renderProiezione,stat:renderStat,deducibili:renderDeducibili,impostazioni:renderImpostazioni}[view]||renderDashboard)(document.getElementById('view'));duoMark();hhMarkTabs(view);}
-function pageHead(title,sub){const w=W();return `<div class="page-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="regime-pill">${esc(state.utenti[currentUser].nome)} · ${w.regimeAttivo} · ${w.anno}</span></div>`;}
+/* pageHead: vedi v82 */
 function goTo(v){if(isSemplice()&&!VIEWS_SEMPLICI.includes(v))v='dashboard';view=v;document.querySelectorAll('#nav button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.v===v));document.querySelectorAll('.duo-rail button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));setTopTitle(document.querySelector('#nav button[data-v="'+v+'"]'));closeDrawer();render();}
 
 /* ============ AGGREGAZIONI ============ */
@@ -1384,7 +1436,7 @@ function renderStat(el){
   const ebs={settimana:'Settimana '+weekRange(todayISO()),mese:monthLabel(cm),anno:'Anno '+w.anno};
   const head=hhHead('Statistiche',ebs[tab])+`<div class="hh-segwrap">${hhSeg([['settimana','Settimana'],['mese','Mese'],['anno','Anno']],tab,'setStatTab')}</div>`+
     (tab!=='anno'?`<div class="hh-scope">${hhI('piggy',16,2)}<span>Spese dal <b>monte bonus</b>: escluso tutto ciò che rientra nei ${eur0(fab)} del fabbisogno mensile (spesa settimanale e bonus mensili).</span></div>`:'');
-  if(tab==='anno'){el.innerHTML=head+'<div id="hhAnno"></div>';renderStatAnno(document.getElementById('hhAnno'));const ph=document.querySelector('#hhAnno .page-head');if(ph)ph.remove();return;}
+  if(tab==='anno'){el.innerHTML=head+'<div id="hhAnno"></div>';renderStatAnno(document.getElementById('hhAnno'));const ph=document.querySelector('#hhAnno .hh-ph');if(ph)ph.remove();return;}
   const ritmoRow=hhList([{ic:hhT('piggy','#5E5CE6'),t:'Monte bonus disponibile',m:R.freeze?`di cui ${eur0(R.freeze)} tenuti fermi`:'',v:eur(R.monte)},{ic:hhT('trend','#30D158'),t:'Puoi spendere',m:`fino a fine anno · ${R.rim} ${R.rim===1?'mese':'mesi'}`,v:eur0(R.mese)+' /mese',vs:`~${eur0(R.sett)} a settimana`}]);
   if(tab==='settimana'){
     const weeks=hhMonteWeeks(13);const cur=weeks[12];const prev=weeks[11];const media=weeks.slice(4,12).reduce((a,x)=>a+x.tot,0)/8;
@@ -1678,7 +1730,7 @@ function renderFatture(el){
   </div>`;
 }
 function delFattura(id){const w=W();const i=w.fatture.findIndex(f=>f.id===id);if(i<0)return;const it=w.fatture[i];w.fatture.splice(i,1);save();render();showUndo('Fattura eliminata',()=>{W().fatture.splice(Math.min(i,W().fatture.length),0,it);save();render();toast('Fattura ripristinata');});}
-function openFattura(id){
+function openFatturaClassic(id){
   const w=W();const f=id?w.fatture.find(x=>x.id===id):null;
   const compenso=f?f.compenso:0;const regime=f?f.regime:w.regimeAttivo;
   const alloc=f?structuredClone(f.allocazioni||[]):[];
@@ -2159,7 +2211,7 @@ function refreshPgPot(){
   const dm=(dataEl.value||todayISO()).slice(0,7);const cur=sel.value||'fatture';
   sel.innerHTML=pgPotOptions(dm,cur).map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nome)} (${eur(p.saldo)})</option>`).join('');
 }
-function openProgrammato(editId){
+function openProgrammatoClassic(editId){
   const w=W();const ex=editId?(w.programmati||[]).find(m=>m.id===editId):null;
   const exTipo=ex?ex.tipo:'uscita';const exPot=(ex&&ex.pot)?ex.pot:'fatture';
   const dm=(ex?ex.data:todayISO()||'').slice(0,7);
@@ -3087,6 +3139,136 @@ let sw=null;
 document.addEventListener('touchstart',function(e){const row=e.target.closest&&e.target.closest('tr');if(!row)return;const del=row.querySelector('.mini-btn.del');if(!del)return;sw={row,del,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0};},{passive:true});
 document.addEventListener('touchmove',function(e){if(!sw)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;if(Math.abs(dy)>Math.abs(dx)){if(sw.row.style.transform){sw.row.style.transform='';sw.row.style.background='';}sw=null;return;}if(dx<0){sw.dx=dx;sw.row.style.transition='none';sw.row.style.transform='translateX('+Math.max(dx,-110)+'px)';sw.row.style.background=dx<-64?'rgba(240,97,109,.14)':'';}},{passive:true});
 document.addEventListener('touchend',function(){if(!sw)return;const row=sw.row,del=sw.del,fire=sw.dx<-64;row.style.transition='transform .2s ease';row.style.transform='';row.style.background='';if(fire)setTimeout(()=>del.click(),120);sw=null;});
+
+/* ============ v82: tutte le pagine nello stile dei mockup ============ */
+function hhEyebrow(){const w=W();const n=x=>x;try{
+  switch(view){
+    case 'fatture':{const k=fattureAnno().length;return isSemplice()?(w.anno+' · entrate'):(w.anno+' · '+k+' '+(k===1?'emessa':'emesse'));}
+    case 'conto':return (w.regimeAttivo||'')+' '+w.anno;
+    case 'ordinario':return 'Fabbisogno mensile';
+    case 'spese':return isSemplice()?monthLabel(curMonthKey()):'Settimana '+weekRange(todayISO());
+    case 'programmati':{const k=(w.programmati||[]).length;return k+' '+(k===1?'movimento':'movimenti');}
+    case 'deducibili':return String(w.anno);
+    case 'bonus':return monthLabel(curBonusMese());
+    case 'straordinario':return 'Fuori da tutti i resoconti';
+    case 'proiezione':return 'Obiettivo '+w.anno;
+    case 'impostazioni':return (state.utenti[currentUser]||{}).nome||'Profilo';
+    case 'dashboard':return new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+  }}catch(e){}return String(w.anno);}
+function pageHead(title,sub){const T={spese:'Spese',programmati:'In programma',deducibili:'Deducibili',straordinario:'Fondo straordinario',ordinario:'Ordinario',proiezione:'Proiezione'}[view]||title;
+  return `<div class="hh-head hh-ph"><div><div class="hh-eb">${esc(hhEyebrow())}</div><h1>${T}</h1>${sub?`<div class="hh-sub">${sub}</div>`:''}</div></div>`;}
+const HH_EMO=/^[\s ]*(?:[←-⇿⌀-⏿①-➿⤀-⯿　-〿️‍⃣]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF])+[\s ]*/;
+function hhStripEmo(node){if(!node)return;let n=node.firstChild;while(n&&n.nodeType===3&&!n.textContent.trim())n=n.nextSibling;if(n&&n.nodeType===3){const t=n.textContent.replace(HH_EMO,'');if(t!==n.textContent)n.textContent=t;}}
+function hhPolish(v){
+  v=v||document.getElementById('view');if(!v)return;
+  v.querySelectorAll('.card h3, .kpi .lbl, .conto-main .lbl, .card > h4').forEach(hhStripEmo);
+  v.querySelectorAll('.card').forEach(c=>{const d=c.querySelector(':scope > .desc, :scope > .card-head + .desc');const h=c.querySelector(':scope > h3, :scope > .card-head > h3');
+    if(d&&h&&!h.querySelector('.hh-info')){h.insertAdjacentHTML('beforeend',`<button class="hh-info" type="button" aria-label="Mostra spiegazione" onclick="event.stopPropagation();this.closest('.card').classList.toggle('show-desc')">i</button>`);c.classList.add('has-desc');}});
+}
+function hhAfterHead(el,html){const h=el.querySelector('.hh-ph');if(h)h.insertAdjacentHTML('afterend',html);else el.insertAdjacentHTML('afterbegin',html);}
+function hhWeekStrip(wd){const today=hhDayIdx(todayISO());const mx=Math.max(wd.budget/7*1.8,...wd.days,1);const thisWeek=weekKey(todayISO())===wd.wk;
+  return `<div class="hh-week">${wd.days.map((v,i)=>`<div class="hh-day ${thisWeek&&i===today?'today':''} ${thisWeek&&i>today?'fut':''}"${hhTA(`${HH_GG[i]} ${hhFmtD(isoShiftDays(wd.mon,i),{day:'numeric',month:'short'})}\nSpesa settimanale ${eur(v)}\n`+hhItemsTip(wd.spese.filter(s=>hhDayIdx(s.data)===i).map(s=>({desc:s.descrizione||s.categoria,importo:+s.importo||0}))))}><i><b style="height:${v/mx*100}%"></b></i><span>${'LMMGVSD'[i]}</span></div>`).join('')}</div>`;}
+/* --- Fatture --- */
+const _hhRF=renderFatture;
+renderFatture=function(el){_hhRF(el);if(isSemplice())return;const w=W();const t=totali();const tetto=w.tettoForfettario||85000;const fs=fattureAnno();const st=fs.reduce((s,f)=>s+fBonusStraord(f),0);
+  hhAfterHead(el,`<div class="hh-g hh-g4 hh-top">
+   ${hhCard('Compensi',eur0(t.compensi),`tetto ${eur0(tetto)} · ${Math.round(t.compensi/tetto*100)}%`,{extra:hhMeter(t.compensi/tetto*100,'#30D158',`Compensi ${eur(t.compensi)}\nTetto ${eur0(tetto)}\nmancano ${eur0(Math.max(0,tetto-t.compensi))}`)})}
+   ${hhCard('Rivalsa',eur(t.fatturato-t.compensi),'4% Inarcassa in fattura')}
+   ${hhCard('Da versare',eur(t.versare),'imposte e contributi',{vc:'warn'})}
+   ${hhCard('Bonus',eur(t.bonus),st?`di cui ${eur0(st)} al fondo`:`${t.nFatture} ${t.nFatture===1?'fattura':'fatture'}`,{vc:'hh-violet'})}</div>`);};
+/* --- Spese --- */
+const _hhRS=renderSpese;
+renderSpese=function(el){_hhRS(el);const w=W();const wd=hhWeekData();const res=wd.budget-wd.tot;
+  const weeks=hhWeeksBack(9).slice(0,8);const media=weeks.reduce((s,x)=>s+x.tot,0)/8;const cm=curMonthKey();const mt=(w.spese||[]).filter(s=>(s.data||'').slice(0,7)===cm).reduce((s,x)=>s+(+x.importo||0),0);
+  hhAfterHead(el,`<div class="hh-cols hh-top"><div><div class="hh-card hh-grad hh-glow" style="--gc:#0A84FF"><div class="hh-k">Disponibile questa settimana</div><div class="hh-v hh-big ${res<0?'neg':''}">${eur(res)} <small>/ ${eur0(wd.budget)}</small></div>${hhMeter(wd.budget?wd.tot/wd.budget*100:0,wd.tot>wd.budget?'#FF453A':'#0A84FF',`Spesi ${eur(wd.tot)} di ${eur(wd.budget)}`)}${hhWeekStrip(wd)}</div></div>
+   <div class="hh-g hh-g2">${hhCard('Media settimanale',eur(media),'ultime 8 settimane',{extra:hhDelta(wd.tot,media,'questa settimana')})}${hhCard(MESI[+cm.slice(5,7)-1],eur(mt),'spesa settimanale del mese')}</div></div>`);};
+/* --- Ordinario --- */
+const _hhRO=renderOrdinario;
+renderOrdinario=function(el){_hhRO(el);const w=W();const cm=curMonthKey();const voci=(w.speseMensili||[]).map(x=>({n:x.nome,v:smVal(x,cm)})).filter(x=>x.v>0);const tot=voci.reduce((s,x)=>s+x.v,0)||w.fabbisognoMensile||0;
+  const alloc=Object.values(ordinarioPerMese()).reduce((s,v)=>s+v,0);
+  hhAfterHead(el,`<div class="hh-card hh-grad hh-top"><div class="hh-k">Fabbisogno mensile</div><div class="hh-v hh-big">${eur0(w.fabbisognoMensile||tot)}</div><div class="hh-s">${eur0(alloc)} già allocati dalle fatture per il ${w.anno}</div>
+   <div class="hh-stack">${voci.map((x,i)=>`<b style="flex:${x.v};background:${HH_CAT[i%HH_CAT.length]}"${hhTA(`${x.n}\n${eur(x.v)} al mese · ${Math.round(x.v/tot*100)}%`)}></b>`).join('')}</div>
+   <div class="hh-stackleg">${voci.map((x,i)=>`<span${hhTA(`${x.n}\n${eur(x.v)} al mese`)}><i style="background:${HH_CAT[i%HH_CAT.length]}"></i>${esc(x.n)}</span>`).join('')}</div></div>`);};
+/* --- Bonus: curva del monte nel riquadro principale --- */
+const _hhRB=renderBonus;
+renderBonus=function(el){_hhRB(el);const m=el.querySelector('.conto-main');if(m&&!m.querySelector('.hh-spark')){const a=monteStoricoFineMese().filter(x=>!x.futuro);if(a.length>1){const big=m.querySelector('.big');const html=hhSpark(a.map(x=>x.monte),'#7D7BFF',56,a.map(x=>`${x.label}\nMonte a fine mese ${eur(x.monte)}\nentrate ${eur(x.entrate)} · uscite ${eur(x.uscite)}`));if(big)big.insertAdjacentHTML('afterend',html);}}};
+
+/* --- Nuovo movimento --- */
+function hhNum(v){v=String(v||'').trim();if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return +v||0;}
+function hhPgTipo(t){const e=document.getElementById('pg_tipo');if(e)e.value=t;document.querySelectorAll('#pg_seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const s=document.getElementById('pg_sign');if(s)s.textContent=t==='entrata'?'+':'−';refreshPgPot();}
+function hhPgSave(){const i=document.getElementById('pg_imp');if(i)i.value=hhNum(i.value)||'';saveProgrammato();}
+function openProgrammato(editId){
+  const w=W();const ex=editId?(w.programmati||[]).find(m=>m.id===editId):null;
+  const exTipo=ex?ex.tipo:'uscita';const exPot=(ex&&ex.pot)?ex.pot:'fatture';const dm=(ex?ex.data:todayISO()).slice(0,7);
+  document.getElementById('modal').innerHTML=`
+    <div class="modal-head"><h3>${ex?'Modifica movimento':'Nuovo movimento'}</h3><button class="close-x" onclick="closeModal()" aria-label="Chiudi">×</button></div>
+    <div class="modal-body"><input type="hidden" id="pg_edit" value="${ex?esc(editId):''}"><input type="hidden" id="pg_tipo" value="${exTipo}">
+      <div class="hh-seg hh-seg-full" id="pg_seg"><button type="button" data-t="uscita" class="${exTipo==='uscita'?'on':''}" onclick="hhPgTipo('uscita')">Uscita</button><button type="button" data-t="entrata" class="${exTipo==='entrata'?'on':''}" onclick="hhPgTipo('entrata')">Entrata</button></div>
+      <label class="hh-amount"><span class="cur" id="pg_sign">${exTipo==='entrata'?'+':'−'}</span><input id="pg_imp" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${ex?String(ex.importo).replace('.',','):''}" aria-label="Importo"><span class="cur">€</span></label>
+      <div class="hh-fg">
+        <label class="hh-fr"><span>Descrizione</span><input id="pg_desc" placeholder="es. dentista, rimborso" value="${ex?esc(ex.descrizione||''):''}" oninput="autoCatFill('pg_desc','pg_cat')"></label>
+        <label class="hh-fr"><span>Data prevista</span><input id="pg_data" type="date" value="${ex?esc(ex.data):todayISO()}" onchange="refreshPgPot()"></label>
+        <label class="hh-fr"><span>Categoria</span><select id="pg_cat" ${ex&&ex.categoria?'data-manual="1"':''} onchange="catManual(this)">${catOptionsHTML(ex?ex.categoria:'')}</select></label>
+        <label class="hh-fr" id="pg_potwrap" style="display:${exTipo==='uscita'?'':'none'}"><span>Dal salvadanaio</span><select id="pg_pot">${pgPotOptions(dm,exPot).map(p=>`<option value="${p.id}" ${p.id===exPot?'selected':''}>${esc(p.nome)} (${eur(p.saldo)})</option>`).join('')}</select></label>
+      </div>
+      <div class="hh-foot-note">Il giorno previsto lo ritrovi in Home: con «Registra» diventa un movimento vero. Le entrate vanno sempre nel monte bonus.</div>
+    </div>
+    <div class="modal-foot">${ex?`<button class="btn-sm btn-ghost hh-del" onclick="delProgrammato('${editId}');closeModal();">Elimina</button>`:`<button class="btn-sm btn-ghost" onclick="closeModal()">Annulla</button>`}<button class="btn-sm" onclick="hhPgSave()">${ex?'Salva':'Aggiungi'}</button></div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+/* --- Nuova fattura --- */
+function hhFxSlide(which,v){const id=which==='p'?'f_bProssimo':'f_bStraord';const e=document.getElementById(id);if(e){e.value=(+v)>0?(+v):'';}recalcModal();}
+function openFattura(id){
+  const w=W();const f=id?w.fatture.find(x=>x.id===id):null;
+  const compenso=f?f.compenso:0;const regime=f?f.regime:w.regimeAttivo;
+  const alloc=f?structuredClone(f.allocazioni||[]):[];
+  document.getElementById('modal').innerHTML=`
+    <div class="modal-head"><h3>${f?'Modifica fattura':'Nuova fattura'}</h3><button class="close-x" onclick="closeModal()" aria-label="Chiudi">×</button></div>
+    <div class="modal-body hh-fx">
+      <div class="hh-fgt">Fattura</div>
+      <div class="hh-fg">
+        <label class="hh-fr"><span>Numero</span><input id="f_num" value="${f?esc(f.numero):''}" placeholder="es. 12/${w.anno}"></label>
+        <label class="hh-fr"><span>Data</span><input id="f_data" type="date" value="${f?f.data:todayISO()}" onchange="recalcModal()"></label>
+        <label class="hh-fr"><span>Cliente</span><input id="f_cliente" value="${f?esc(f.cliente):''}" placeholder="Nome cliente"></label>
+        <label class="hh-fr"><span>Descrizione</span><input id="f_desc" value="${f?esc(f.descrizione):''}" placeholder="Prestazione"></label>
+      </div>
+      <div class="hh-fgt">Importi</div>
+      <div class="hh-fg">
+        <label class="hh-fr"><span>Compenso</span><input id="f_compenso" type="number" inputmode="decimal" step="0.01" value="${compenso||''}" oninput="recalcModal()" placeholder="0,00 €"></label>
+        <label class="hh-fr"><span>Regime</span><select id="f_regime" onchange="recalcModal()"><option value="forfettario" ${regime==='forfettario'?'selected':''}>Forfettario</option><option value="ordinario" ${regime==='ordinario'?'selected':''}>Ordinario</option></select></label>
+        <label class="hh-fr"><span>Stato</span><select id="f_incassata"><option value="0" ${f&&f.incassata?'':'selected'}>Emessa</option><option value="1" ${f&&f.incassata?'selected':''}>Incassata</option></select></label>
+      </div>
+      <div class="hh-fgt">Come si divide</div>
+      <div class="hh-card hh-split"><div class="hh-stack" id="f_stack"></div><div id="f_stackleg" class="hh-splitleg"></div>
+        <details class="hh-calc"><summary>Dettaglio del calcolo</summary><div class="calc-box" id="calcBox"></div></details></div>
+      <div class="only-full">
+        <div class="hh-fgt">Mesi di ordinario coperti</div>
+        <div class="hh-card hh-split"><div id="allocList"></div><button class="btn-sm btn-ghost" style="margin-top:6px" onclick="addAllocRow()">+ Aggiungi mese</button>
+          <div class="bonus-badge"><span>Bonus di questa fattura</span><b id="bonusVal">€ 0,00</b></div></div>
+        <div class="hh-fgt">Il bonus va a…</div>
+        <div class="hh-card hh-split">
+          <div class="hh-bq"><div class="hh-bqh"><div><b id="f_lblAnno">Anno in corso</b><small>monte bonus</small></div><b id="f_bAnnoVal" class="hh-violet">€ 0,00</b></div></div>
+          <div class="hh-bq"><div class="hh-bqh"><div><b id="f_lblProssimo">Anno successivo</b><small>riporto a gennaio</small></div><span class="hh-bqin"><input id="f_bProssimo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${f&&f.bonusProssimo?f.bonusProssimo:''}" oninput="recalcModal()"> €</span></div><input type="range" class="hh-range" id="f_rProssimo" min="0" max="0" step="50" value="0" oninput="hhFxSlide('p',this.value)" style="--c:#7D7BFF"><span id="f_lblProssimo2" hidden></span><span id="f_bProssimoVal" hidden></span></div>
+          <div class="hh-bq"><div class="hh-bqh"><div><b>Fondo straordinario</b><small>fuori dai resoconti</small></div><span class="hh-bqin"><input id="f_bStraord" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${f&&f.bonusStraord?f.bonusStraord:''}" oninput="recalcModal()"> €</span></div><input type="range" class="hh-range" id="f_rStraord" min="0" max="0" step="50" value="0" oninput="hhFxSlide('s',this.value)" style="--c:#E0B400"><span id="f_bStraordVal" hidden></span></div>
+        </div>
+      </div>
+      <div class="hh-foot-note">Quando la segni incassata, gli importi entrano nel conto imposte e nel monte bonus.</div>
+    </div>
+    <div class="modal-foot"><button class="btn-sm btn-ghost" onclick="closeModal()">Annulla</button><button class="btn-sm" onclick="saveFattura('${f?f.id:''}')">${f?'Salva':'Salva fattura'}</button></div>`;
+  document.getElementById('overlay').classList.add('show');
+  window._monthOpts=buildMonthOptions(f?f.id:null);alloc.forEach(a=>addAllocRow(a.mese,a.importo));recalcModal();
+}
+const _hhRecalc=recalcModal;
+recalcModal=function(){_hhRecalc();try{
+  const st=document.getElementById('f_stack');if(!st)return;const compenso=+document.getElementById('f_compenso').value||0;const regime=document.getElementById('f_regime').value;
+  const a=calcAccantonamenti(compenso,regime);let allocated=0;document.querySelectorAll('#allocList .alloc-row input').forEach(i=>allocated+=(+i.value||0));
+  const bonus=Math.max(0,a.netto-allocated);const parts=[['Da versare (imposte e contributi)',a.versareConto,'#30B0C7'],['Ordinario (mesi coperti)',allocated,'#AC8E68'],['Bonus',bonus,'#FF9F0A']].filter(p=>p[1]>0);
+  const tot=parts.reduce((s,p)=>s+p[1],0)||1;
+  st.innerHTML=parts.length?parts.map(([l,v,c])=>`<b style="flex:${v};background:${c}"${hhTA(`${l}\n${eur(v)} · ${Math.round(v/tot*100)}%`)}></b>`).join(''):'<b style="flex:1;background:var(--panel2)"></b>';
+  document.getElementById('f_stackleg').innerHTML=`<div class="hh-sr"><i></i><span>Totale fattura</span><b>${eur(a.totaleFattura)}</b></div>`+[['Da versare (imposte e contributi)',a.versareConto,'#30B0C7'],['Ordinario (mesi coperti)',allocated,'#AC8E68'],['Bonus',a.netto-allocated,'#FF9F0A']].map(([l,v,c])=>`<div class="hh-sr"><i style="background:${c}"></i><span>${l}</span><b class="${v<0?'neg':''}">${eur(v)}</b></div>`).join('');
+  [['f_rProssimo','f_bProssimo'],['f_rStraord','f_bStraord']].forEach(([r,i])=>{const R=document.getElementById(r),In=document.getElementById(i);if(R&&In){R.max=Math.max(0,Math.round(bonus));R.value=Math.min(+In.value||0,+R.max);R.style.setProperty('--p',(R.max>0?(R.value/R.max*100):0)+'%');}});
+}catch(e){}};
 
 /* ============================================================
    SUPABASE — autenticazione cloud + sincronizzazione
