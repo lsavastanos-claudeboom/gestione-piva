@@ -677,6 +677,7 @@ html.light .hh-chip{border-color:#D1D1D6}
 .hh-switch{margin-left:auto;appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:#39393D;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
 .hh-switch:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .2s}
 .hh-switch:checked{background:var(--green)}.hh-switch:checked:after{left:22px}
+.hh-scope{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);background:var(--panel);border-radius:12px;padding:10px 12px;margin:-6px 0 16px;line-height:1.4}.hh-scope svg{color:#7D7BFF;margin-top:1px}.hh-scope b{color:var(--txt);font-weight:600}
 </style>
 </head>
 <body>
@@ -1023,7 +1024,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v79';
+const DUOKEY='hophop_duo';const APPVER='v80';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -1311,13 +1312,6 @@ function hhRecent(n){const w=W();const a=(w.spese||[]).map(s=>({data:s.data,impo
   return a.concat(b).sort((x,y)=>(y.data||'').localeCompare(x.data||'')).slice(0,n);}
 
 /* ============ HOME ============ */
-function hhHomeStats(){
-  const weeks=hhWeeksBack(9);const cur=weeks[weeks.length-1];const prev8=weeks.slice(0,8).map(x=>x.tot);const media=prev8.reduce((a,b)=>a+b,0)/8;
-  const cm=curMonthKey();const day=new Date().getDate();const mt=hhMonthTot(cm);const din=hhDaysIn(cm);const prev=day?mt/day*din:0;const bud=hhMonthBudget(cm).tot;
-  const bars=weeks.slice(-6).map((x,i,arr)=>[hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot]);
-  return hhSect('Andamento','Statistiche',"goTo('stat')")+`<div class="hh-card hh-trend" onclick="goTo('stat')" role="button" tabindex="0"><div class="hh-k">Questa settimana</div><div class="hh-v">${eur(cur.tot)} ${hhDelta(cur.tot,media,'sulla media')}</div>${hhBars(bars,{h:56,budget:cur.budget||null,hi:5,vals:false})}
-   <div class="hh-trow"><span>${MESI[+cm.slice(5,7)-1]} finora</span><b>${eur(mt)}</b></div><div class="hh-trow"><span>Previsione fine mese</span><b class="${prev>bud&&bud?'neg':'pos'}">~${eur0(prev)}${bud?` <small>su ${eur0(bud)}</small>`:''}</b></div></div>`;
-}
 function renderDashboard(el){
   const w=W();const t=totali();const cm=curMonthKey();const wd=hhWeekData();const pots=bonusPots();
   const monte=pots.find(p=>p.id==='fatture')||{saldo:0};const mens=pots.filter(p=>p.id!=='fatture').slice(0,2);
@@ -1347,52 +1341,60 @@ function renderDashboard(el){
 }
 
 /* ============ STATISTICHE ============ */
+/* ---- spese dal monte bonus: fuori dal fabbisogno mensile (2500) ---- */
+function hhMonteItems(){return (W().prelieviBonus||[]).filter(p=>!isMonthlyPot(p.pot)&&p.data).map(p=>({data:p.data,importo:+p.importo||0,desc:p.note||p.categoria||'Spesa dal monte',cat:p.categoria||categorizza(p.note||'')||'Altro'}));}
+function hhMonteWeek(refISO){const mon=hhMonday(refISO||todayISO());const wk=weekKey(mon);const it=hhMonteItems().filter(x=>weekKey(x.data)===wk);const days=[0,0,0,0,0,0,0];it.forEach(x=>days[hhDayIdx(x.data)]+=x.importo);return {mon,wk,items:it,days,tot:days.reduce((a,b)=>a+b,0)};}
+function hhMonteWeeks(n){const out=[];const t=todayISO();for(let i=n-1;i>=0;i--)out.push(hhMonteWeek(isoShiftDays(t,-7*i)));return out;}
+function hhMonteMonth(mk,uptoDay){return hhMonteItems().filter(x=>x.data.slice(0,7)===mk&&(!uptoDay||+x.data.slice(8,10)<=uptoDay));}
+function hhRef(vals,ref){const m=Math.max(0,...vals);return ref>0&&(m===0?false:ref<=m*2.5)?ref:null;}
+function hhMonteRitmo(){const w=W();const pf=(bonusPots().find(p=>p.id==='fatture')||{saldo:0}).saldo;const rim=mesiRimanenti();const freeze=Math.min(Math.max(0,w.bonusFreeze||0),Math.max(0,pf));const spend=pf-freeze;const mese=rim>0?spend/rim:spend;return {monte:pf,freeze,spend,rim,mese:Math.max(0,mese),sett:Math.max(0,mese)*12/52};}
+function hhHomeStats(){
+  const weeks=hhMonteWeeks(9);const cur=weeks[8];const media=weeks.slice(0,8).reduce((a,x)=>a+x.tot,0)/8;const R=hhMonteRitmo();
+  const cm=curMonthKey();const day=new Date().getDate();const mt=hhMonteMonth(cm).reduce((s,x)=>s+x.importo,0);const prev=day?mt/day*hhDaysIn(cm):0;
+  const bars=weeks.slice(-6).map(x=>[hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot]);
+  return hhSect('Spese dal monte','Statistiche',"goTo('stat')")+`<div class="hh-card hh-trend" onclick="goTo('stat')" role="button" tabindex="0"><div class="hh-k">Questa settimana · fuori dai ${eur0(W().fabbisognoMensile||2500)}</div><div class="hh-v">${eur(cur.tot)} ${hhDelta(cur.tot,media,'sulla media')}</div>${hhBars(bars,{h:56,budget:hhRef(bars.map(b=>b[1]),R.sett),hi:5,col:'#7D7BFF',vals:false})}
+   <div class="hh-trow"><span>${MESI[+cm.slice(5,7)-1]} finora</span><b>${eur(mt)}</b></div><div class="hh-trow"><span>Previsione fine mese</span><b class="${R.mese&&prev>R.mese?'neg':'pos'}">~${eur0(prev)}${R.mese?` <small>su ${eur0(R.mese)} al mese</small>`:''}</b></div></div>`;
+}
 let hhStatTab='settimana';
 function setStatTab(k){hhStatTab=k;render();}
 function renderStat(el){
-  const w=W();const tab=hhStatTab;const cm=curMonthKey();
+  const w=W();const tab=hhStatTab;const cm=curMonthKey();const R=hhMonteRitmo();const fab=w.fabbisognoMensile||2500;
   const ebs={settimana:'Settimana '+weekRange(todayISO()),mese:monthLabel(cm),anno:'Anno '+w.anno};
-  const head=hhHead('Statistiche',ebs[tab])+`<div class="hh-segwrap">${hhSeg([['settimana','Settimana'],['mese','Mese'],['anno','Anno']],tab,'setStatTab')}</div>`;
+  const head=hhHead('Statistiche',ebs[tab])+`<div class="hh-segwrap">${hhSeg([['settimana','Settimana'],['mese','Mese'],['anno','Anno']],tab,'setStatTab')}</div>`+
+    (tab!=='anno'?`<div class="hh-scope">${hhI('piggy',16,2)}<span>Spese dal <b>monte bonus</b>: escluso tutto ciò che rientra nei ${eur0(fab)} del fabbisogno mensile (spesa settimanale e bonus mensili).</span></div>`:'');
   if(tab==='anno'){el.innerHTML=head+'<div id="hhAnno"></div>';renderStatAnno(document.getElementById('hhAnno'));const ph=document.querySelector('#hhAnno .page-head');if(ph)ph.remove();return;}
+  const ritmoRow=hhList([{ic:hhT('piggy','#5E5CE6'),t:'Monte bonus disponibile',m:R.freeze?`di cui ${eur0(R.freeze)} tenuti fermi`:'',v:eur(R.monte)},{ic:hhT('trend','#30D158'),t:'Puoi spendere',m:`fino a fine anno · ${R.rim} ${R.rim===1?'mese':'mesi'}`,v:eur0(R.mese)+' /mese',vs:`~${eur0(R.sett)} a settimana`}]);
   if(tab==='settimana'){
-    const weeks=hhWeeksBack(13);const cur=weeks[12];const prev=weeks[11];const last8=weeks.slice(4,12).map(x=>x.tot);const media=last8.reduce((a,b)=>a+b,0)/8;
-    const items=cur.spese.map(s=>({data:s.data,importo:+s.importo||0,desc:s.descrizione||s.categoria||'Spesa',cat:s.categoria||'Altro'}));
-    const prel=(w.prelieviBonus||[]).filter(p=>weekKey(p.data)===cur.wk).reduce((s,p)=>s+(+p.importo||0),0);
-    const cats=hhCats(items);const nAcq=items.length;const giorni=cur.days.filter(v=>v>0).length;
-    const maxI=cur.days.indexOf(Math.max(...cur.days));
-    const quota=cur.budget/7;
+    const weeks=hhMonteWeeks(13);const cur=weeks[12];const prev=weeks[11];const media=weeks.slice(4,12).reduce((a,x)=>a+x.tot,0)/8;
+    const cats=hhCats(cur.items);const n=cur.items.length;const big=cur.items.slice().sort((a,b)=>b.importo-a.importo)[0];
     el.innerHTML=head+`<div class="hh-g hh-g3">
-      ${hhCard('Spesi questa settimana',eur(cur.tot),cur.budget?`su ${eur0(cur.budget)} · restano ${eur(cur.budget-cur.tot)}`:'',{extra:cur.budget?hhMeter(cur.tot/cur.budget*100,cur.tot>cur.budget?'#FF453A':'#0A84FF'):''})}
-      ${hhCard('Rispetto alla media',media>0?(Math.round((cur.tot-media)/media*100)+'%').replace(/^(\d)/,'+$1'):'—',`media 8 settimane ${eur(media)}`,{vc:cur.tot<=media?'pos':'neg',extra:media>0?`<span class="hh-delta ${cur.tot<=media?'good':'bad'}">${eur(Math.abs(media-cur.tot))} ${cur.tot<=media?'in meno':'in più'}</span>`:''})}
+      ${hhCard('Dal monte questa settimana',eur(cur.tot),R.sett?`ritmo sostenibile ~${eur0(R.sett)} a settimana`:'',{extra:R.sett?hhMeter(cur.tot/R.sett*100,cur.tot>R.sett?'#FF453A':'#7D7BFF'):''})}
+      ${hhCard('Rispetto alla media',media>0?((cur.tot>=media?'+':'')+Math.round((cur.tot-media)/media*100)+'%'):'—',`media 8 settimane ${eur(media)}`,{vc:cur.tot<=media?'pos':'neg',extra:media>0?`<span class="hh-delta ${cur.tot<=media?'good':'bad'}">${eur(Math.abs(media-cur.tot))} ${cur.tot<=media?'in meno':'in più'}</span>`:''})}
       ${hhCard('Settimana scorsa',eur(prev.tot),weekRange(prev.mon),{extra:hhDelta(cur.tot,prev.tot,'')})}</div>
-    <div class="hh-cols"><div>${hhSect('Giorno per giorno')}<div class="hh-card">${hhBars(cur.days.map((v,i)=>['LMMGVSD'[i],v]),{budget:quota||null,hi:hhDayIdx(todayISO()),col:'#0A84FF',fmt:v=>Math.round(v)+'€'})}<div class="hh-note">${quota?`<i class="dash"></i>quota giornaliera ${eur(quota)} · `:''}${giorni} giorni con spese su 7</div></div>
-      ${hhSect('Ultime 12 settimane')}<div class="hh-card">${hhBars(weeks.slice(1).map(x=>[hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot]),{budget:cur.budget||null,hi:11,vals:false})}<div class="hh-note"><i class="dash"></i>budget ${eur0(cur.budget)} · sopra budget ${weeks.slice(1).filter(x=>cur.budget&&x.tot>cur.budget).length} volte su 12</div></div></div>
-    <div>${hhSect('Per categoria')}<div class="hh-card">${cats.length?`<div class="hh-dwrap">${hhDonut(cats,120,16,`<b>${eur0(cur.tot)}</b><small>${cats.length} categorie</small>`)}${hhLegend(cats,cur.tot)}</div>`:'<div class="hh-s">Nessuna spesa questa settimana.</div>'}</div>
-      ${hhSect('Le spese della settimana')}${hhList(items.sort((a,b)=>a.data.localeCompare(b.data)).map(x=>({ic:hhT('cart','#0A84FF'),t:esc(x.desc),m:hhFmtD(x.data,{weekday:'short',day:'numeric'})+' · '+esc(x.cat),v:eur(x.importo)})))}
-      <div class="hh-g hh-g2" style="margin-top:12px">${hhCard('Spesa media',nAcq?eur(cur.tot/nAcq):'—',nAcq?`per acquisto · ${nAcq} acquisti`:'nessun acquisto')}${hhCard('Giorno più caro',cur.tot?HH_GG[maxI]:'—',cur.tot?eur(cur.days[maxI]):'')}</div>
-      ${prel?`<div class="hh-hint">In più, dai bonus questa settimana: <b>${eur(prel)}</b>.</div>`:''}</div></div>`;
+    <div class="hh-cols"><div>${hhSect('Giorno per giorno')}<div class="hh-card">${hhBars(cur.days.map((v,i)=>['LMMGVSD'[i],v]),{hi:hhDayIdx(todayISO()),col:'#7D7BFF',fmt:v=>eur0(v)})}<div class="hh-note">${cur.days.filter(v=>v>0).length} giorni con spese dal monte su 7</div></div>
+      ${hhSect('Ultime 12 settimane')}<div class="hh-card">${hhBars(weeks.slice(1).map((x,i)=>[i%2?'':hhFmtD(x.mon,{day:'numeric',month:'numeric'}),x.tot]),{budget:hhRef(weeks.slice(1).map(x=>x.tot),R.sett),hi:11,col:'#7D7BFF',vals:false})}<div class="hh-note">${R.sett?`<i class="dash"></i>ritmo sostenibile ${eur0(R.sett)} · sopra ${weeks.slice(1).filter(x=>x.tot>R.sett).length} volte su 12`:'nessun monte disponibile'}</div></div>
+      ${hhSect('Il tuo monte')}${ritmoRow}</div>
+    <div>${hhSect('Per categoria')}<div class="hh-card">${cats.length?`<div class="hh-dwrap">${hhDonut(cats,120,16,`<b>${eur0(cur.tot)}</b><small>${cats.length} ${cats.length===1?'categoria':'categorie'}</small>`)}${hhLegend(cats,cur.tot)}</div>`:'<div class="hh-s">Nessuna spesa dal monte questa settimana.</div>'}</div>
+      ${hhSect('Le spese della settimana')}${hhList(cur.items.sort((a,b)=>a.data.localeCompare(b.data)).map(x=>({ic:hhT('piggy','#5E5CE6'),t:esc(x.desc),m:hhFmtD(x.data,{weekday:'short',day:'numeric'})+' · '+esc(x.cat),v:eur(x.importo)})))}
+      <div class="hh-g hh-g2" style="margin-top:12px">${hhCard('Spesa media',n?eur(cur.tot/n):'—',n?`${n} ${n===1?'spesa':'spese'}`:'nessuna spesa')}${hhCard('La più grande',big?eur(big.importo):'—',big?esc(big.desc):'')}</div></div></div>`;
     return;
   }
-  /* mese */
-  const day=new Date().getDate();const din=hhDaysIn(cm);const items=hhMonthItems(cm);const tot=items.reduce((s,x)=>s+x.importo,0);
-  const bud=hhMonthBudget(cm);const prevision=day?tot/day*din:0;const pm=prevMonthKey(cm);const prevSame=hhMonthTot(pm,day);
+  const day=new Date().getDate();const din=hhDaysIn(cm);const items=hhMonteMonth(cm);const tot=items.reduce((s,x)=>s+x.importo,0);
+  const prevision=day?tot/day*din:0;const pm=prevMonthKey(cm);const prevSame=hhMonteMonth(pm,day).reduce((s,x)=>s+x.importo,0);
   const cum=[];let run=0;for(let d=1;d<=din;d++){run+=items.filter(x=>+x.data.slice(8,10)===d).reduce((s,x)=>s+x.importo,0);cum.push(d<=day?run:null);}
-  const pace=Array.from({length:din},(_,i)=>bud.tot*(i+1)/din);
-  const cats=hhCats(items);
-  const sett=items.filter(x=>x.src==='settimana').reduce((s,x)=>s+x.importo,0);
-  const potRows=[{ic:hhT('cart','#0A84FF'),t:'Spesa settimanale',m:`${eur(sett)} di ${eur0(bud.sett)}`,v:bud.sett?Math.round(sett/bud.sett*100)+'%':'—',b:`<span class="hh-mini"><b style="width:${bud.sett?Math.min(100,sett/bud.sett*100):0}%;background:#0A84FF"></b></span>`}]
-   .concat((w.speseMensili||[]).filter(x=>x.tipo==='bonus').map((x,i)=>{const sp=items.filter(it=>it.src===x.id).reduce((s,it)=>s+it.importo,0);const v=smVal(x,cm);const c=['#FF9F0A','#30D158','#FF375F'][i%3];return {ic:hhT('gift',c),t:esc(x.nome),m:`${eur(sp)} di ${eur0(v)}`,v:v?Math.round(sp/v*100)+'%':'—',b:`<span class="hh-mini"><b style="width:${v?Math.min(100,sp/v*100):0}%;background:${c}"></b></span>`};}))
-   .concat([{ic:hhT('piggy','#5E5CE6'),t:'Monte bonus',m:'prelievi del mese',v:eur(items.filter(x=>x.src==='fatture'||x.src==='iniziale').reduce((s,x)=>s+x.importo,0))}]);
-  const months=Array.from({length:12},(_,i)=>{const k=w.anno+'-'+String(i+1).padStart(2,'0');return ['GFMAMGLASOND'[i],hhMonthTot(k),k===cm?'#7D7BFF':null];});
+  const pace=Array.from({length:din},(_,i)=>R.mese*(i+1)/din);const cats=hhCats(items);
+  const months=Array.from({length:12},(_,i)=>{const k=w.anno+'-'+String(i+1).padStart(2,'0');return ['GFMAMGLASOND'[i],hhMonteMonth(k).reduce((s,x)=>s+x.importo,0),k===cm?'#7D7BFF':null];});
   const past=months.filter((m,i)=>(w.anno+'-'+String(i+1).padStart(2,'0'))<cm&&m[1]>0);const mediaM=past.length?past.reduce((s,m)=>s+m[1],0)/past.length:0;
+  const top=items.slice().sort((a,b)=>b.importo-a.importo).slice(0,5);
   el.innerHTML=head+`<div class="hh-g hh-g3">
-    ${hhCard('Speso a '+MESI[+cm.slice(5,7)-1].toLowerCase(),eur(tot),`spesa settimanale e bonus · ${day} giorni`,{extra:bud.tot?hhMeter(tot/bud.tot*100,'#7D7BFF'):''})}
-    ${hhCard('Previsione fine mese','~'+eur0(prevision),bud.tot?`a questo ritmo · budget ${eur0(bud.tot)}`:'a questo ritmo',{vc:bud.tot&&prevision>bud.tot?'neg':'pos',extra:bud.tot?`<span class="hh-delta ${prevision<=bud.tot?'good':'bad'}">${eur0(Math.abs(bud.tot-prevision))} ${prevision<=bud.tot?'sotto':'sopra'} il budget</span>`:''})}
+    ${hhCard('Dal monte a '+MESI[+cm.slice(5,7)-1].toLowerCase(),eur(tot),`${items.length} ${items.length===1?'spesa':'spese'} · ${day} giorni`,{extra:R.mese?hhMeter(tot/R.mese*100,tot>R.mese?'#FF453A':'#7D7BFF'):''})}
+    ${hhCard('Previsione fine mese','~'+eur0(prevision),R.mese?`a questo ritmo · puoi ${eur0(R.mese)} al mese`:'a questo ritmo',{vc:R.mese&&prevision>R.mese?'neg':'pos',extra:R.mese?`<span class="hh-delta ${prevision<=R.mese?'good':'bad'}">${eur0(Math.abs(R.mese-prevision))} ${prevision<=R.mese?'sotto':'sopra'} il ritmo</span>`:''})}
     ${hhCard('Stesso periodo del mese scorso',eur(prevSame),`1–${day} ${MESI[+pm.slice(5,7)-1].toLowerCase()}`,{extra:hhDelta(tot,prevSame,'')})}</div>
-  <div class="hh-cols"><div>${hhSect('Andamento del mese')}<div class="hh-card">${hhLine([{pts:pace,c:'#48484A',dash:1,w:1.6},{pts:cum,c:'#7D7BFF',w:2.8}],{h:150,max:Math.max(bud.tot,run,1),labels:['1','8','15','22',String(din)]})}<div class="hh-note"><i class="ln"></i>speso finora <i class="dash" style="margin-left:10px"></i>ritmo da budget</div></div>
-    ${hhSect('Per salvadanaio')}${hhList(potRows)}</div>
-  <div>${hhSect('Per categoria')}<div class="hh-card">${cats.length?`<div class="hh-dwrap">${hhDonut(cats.slice(0,7),120,16,`<b>${eur0(tot)}</b><small>${cats.length} categorie</small>`)}${hhLegend(cats.slice(0,7),tot)}</div>`:'<div class="hh-s">Nessuna spesa questo mese.</div>'}</div>
-    ${hhSect('Mese per mese')}<div class="hh-card">${hhBars(months,{budget:bud.tot||null,col:'#3A3A8C',vals:false})}<div class="hh-note"><i class="dash"></i>budget ${eur0(bud.tot)}${mediaM?` · media ${eur0(mediaM)}`:''}</div></div></div></div>`;
+  <div class="hh-cols"><div>${hhSect('Andamento del mese')}<div class="hh-card">${(()=>{const useP=hhRef([run,prevision],R.mese);return hhLine(useP?[{pts:pace,c:'#48484A',dash:1,w:1.6},{pts:cum,c:'#7D7BFF',w:2.8}]:[{pts:cum,c:'#7D7BFF',w:2.8}],{h:150,max:useP?Math.max(R.mese,run,1):Math.max(prevision,run,1)*1.1,labels:['1','8','15','22',String(din)]});})()}<div class="hh-note"><i class="ln"></i>speso dal monte <i class="dash" style="margin-left:10px"></i>ritmo sostenibile</div></div>
+    ${hhSect('Il tuo monte')}${ritmoRow}
+    ${hhSect('Le più grandi del mese')}${hhList(top.map(x=>({ic:hhT('piggy','#5E5CE6'),t:esc(x.desc),m:hhFmtD(x.data,{day:'numeric',month:'short'})+' · '+esc(x.cat),v:eur(x.importo)})))}</div>
+  <div>${hhSect('Per categoria')}<div class="hh-card">${cats.length?`<div class="hh-dwrap">${hhDonut(cats.slice(0,7),120,16,`<b>${eur0(tot)}</b><small>${cats.length} ${cats.length===1?'categoria':'categorie'}</small>`)}${hhLegend(cats.slice(0,7),tot)}</div>`:'<div class="hh-s">Nessuna spesa dal monte questo mese.</div>'}</div>
+    ${hhSect('Mese per mese')}<div class="hh-card">${hhBars(months,{budget:hhRef(months.map(m=>m[1]),R.mese),col:'#3A3A8C',vals:false})}<div class="hh-note">${R.mese?`<i class="dash"></i>ritmo sostenibile ${eur0(R.mese)}`:''}${mediaM?` · media ${eur0(mediaM)}`:''} · totale ${w.anno} ${eur0(months.reduce((s,m)=>s+m[1],0))}</div></div></div></div>`;
 }
 
 /* ============ NUOVO (+) ============ */
