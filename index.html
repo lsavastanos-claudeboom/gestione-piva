@@ -370,19 +370,20 @@ html.light .conto-main{background:linear-gradient(135deg,#f4f8ff,#ffffff);box-sh
 
 /* ===== iPhone Duo ===== */
 .duo-rail{display:none}
-/* Chiuso: colonna di pulsanti a destra (dove iOS tiene fotocamera e ora), tasti dal basso */
+/* Chiuso: i pulsanti vivono DENTRO la striscia di destra di iOS (safe-area destra), sotto ora/batteria, partendo dal basso */
+:root{--sar:env(safe-area-inset-right,0px)}
 body.duo-closed .topbar,body.duo-closed .bottomnav,body.duo-closed #fab{display:none!important}
 body.duo-closed .voicebar{display:none!important}
-body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:calc(74px + env(safe-area-inset-right))!important;width:auto!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
-body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) calc(74px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) 14px!important}
-body.duo-closed .duo-rail{display:flex;position:fixed;top:0;right:0;bottom:0;width:calc(62px + env(safe-area-inset-right));padding:64px env(safe-area-inset-right) calc(12px + env(safe-area-inset-bottom)) 0;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:var(--panel);border-left:1px solid var(--line);z-index:55}
-.duo-rail button{width:50px;height:48px;border:none;border-radius:12px;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1;gap:3px;cursor:pointer;font-family:inherit}
+body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:calc(max(var(--sar),64px) + 8px)!important;width:auto!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) calc(max(var(--sar),64px) + 10px) calc(20px + env(safe-area-inset-bottom)) 14px!important}
+body.duo-closed .duo-rail{display:flex;position:fixed;top:0;right:0;bottom:0;width:max(var(--sar),64px);padding:40vh 0 calc(10px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;background:transparent;z-index:55}
+.duo-rail button{width:56px;height:44px;border:none;border-radius:12px;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;line-height:1;gap:2px;cursor:pointer;font-family:inherit;flex:0 0 auto}
 .duo-rail button small{font-size:9px;font-weight:600}
 .duo-rail button.on{background:#1d2b3d;color:var(--txt)}
 [data-theme="light"] .duo-rail button.on{background:#e6eefa}
-.duo-rail .rail-plus{background:var(--green);color:#fff;border-radius:50%;width:50px;height:50px;font-size:30px;margin-top:8px}
-.duo-rail .rail-mic{background:var(--accent);color:#fff;border-radius:50%;width:50px;height:50px;font-size:22px;margin-top:8px}
-body.duo-closed .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:calc(74px + env(safe-area-inset-right))!important}
+.duo-rail .rail-plus{background:var(--green);color:#fff;border-radius:50%;width:48px;height:48px;font-size:28px;margin-top:6px}
+.duo-rail .rail-mic{background:var(--accent);color:#fff;border-radius:50%;width:48px;height:48px;font-size:21px;margin-top:6px}
+body.duo-closed .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:calc(max(var(--sar),64px) + 8px)!important}
 /* Aperto: menu laterale stile iPad + contenuti su 2 colonne */
 body.duo-open .topbar,body.duo-open .bottomnav,body.duo-open .drawer-backdrop,body.duo-open #fab{display:none!important}
 body.duo-open .shell{flex-direction:row!important}
@@ -736,7 +737,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v71';
+const DUOKEY='hophop_duo';const APPVER='v72';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
