@@ -1,5 +1,5 @@
 /* HopHop Budget — service worker (offline shell) */
-const CACHE = 'hophop-v82';
+const CACHE = 'hophop-v83';
 const CORE = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {

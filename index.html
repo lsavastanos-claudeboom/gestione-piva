@@ -746,6 +746,14 @@ body.duo-open .hh-cols.hh-top>div+div,body.duo-closed .hh-cols.hh-top>div+div{ma
   body.vb-active .voicebar .vb-go{width:58px!important;height:58px!important;box-shadow:0 0 28px rgba(10,132,255,.55)}
   body.vb-active .bottomnav{opacity:.25}
 }
+
+/* Home su iPhone e Duo: riepilogo subito dopo gli anelli */
+@media(max-width:640px){.hh-home{display:flex!important;flex-direction:column}.hh-home>div{display:contents}}
+body.duo-closed .hh-home,body.duo-open .hh-home{display:flex!important;flex-direction:column}
+body.duo-closed .hh-home>div,body.duo-open .hh-home>div{display:contents}
+.hh-home .b-hero{order:1}.hh-home .b-riep{order:2}.hh-home .b-monte{order:3}.hh-home .b-prog{order:4}.hh-home .b-ult{order:5}
+.hh-home .hh-blk>.hh-sect:first-child{margin-top:26px}
+@media(min-width:641px){body:not(.duo-open):not(.duo-closed) .hh-home .hh-blk:first-child>.hh-sect:first-child{margin-top:0}}
 </style>
 </head>
 <body>
@@ -1000,7 +1008,8 @@ function num(n,dec){dec=(dec==null?0:dec);return new Intl.NumberFormat('it-IT',{
 function perc(n,dec){dec=(dec==null?1:dec);const v=(+n||0);const s=new Intl.NumberFormat('it-IT',{minimumFractionDigits:0,maximumFractionDigits:dec}).format(v);return s+'%';}
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 function monthLabel(k){const[y,m]=k.split('-');return MESI[+m-1]+' '+y;}
-function todayISO(){return new Date().toISOString().slice(0,10);}
+function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayISO(){return localISO(new Date());}
 function curMonthKey(){return todayISO().slice(0,7);}
 function fmtDate(iso){if(!iso)return'—';const[y,m,d]=iso.split('-');return d+'/'+m+'/'+y;}
 function weekKey(iso){const d=new Date(iso+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day+3);const firstThu=new Date(d.getFullYear(),0,4);const week=1+Math.round(((d-firstThu)/86400000-3+((firstThu.getDay()+6)%7))/7);return d.getFullYear()+'-W'+String(week).padStart(2,'0');}
@@ -1092,7 +1101,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v82';
+const DUOKEY='hophop_duo';const APPVER='v83';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -1198,7 +1207,7 @@ function isoShiftMonth(k,n){const y=+k.slice(0,4),m=+k.slice(5,7)-1+n;const d=ne
 function speseFuori2500PerMese(){const map={};prelieviAnno().forEach(p=>{if(isMonthlyPot(p.pot))return;const k=(p.data||'').slice(0,7);if(k)map[k]=(map[k]||0)+p.importo;});return map;}
 function speseFuori2500Mese(mese){return prelieviAnno().filter(p=>!isMonthlyPot(p.pot)&&(p.data||'').slice(0,7)===mese).reduce((s,p)=>s+p.importo,0);}
 /* Statistiche veloci per la home: spese dai bonus (monte + mensili), settimana e mese a confronto */
-function isoShiftDays(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function isoShiftDays(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return localISO(d);}
 function prevMonthKey(mk){let[y,m]=mk.split('-').map(Number);m--;if(m<1){m=12;y--;}return y+'-'+String(m).padStart(2,'0');}
 function bonusQuick(){
   const prel=prelieviAnno();
@@ -1364,7 +1373,7 @@ function hhLine(series,{h=150,labels=[],max,tips}={}){
 function hhDelta(cur,ref,txt){if(!(ref>0))return '';const pc=Math.round((cur-ref)/ref*100);const good=cur<=ref;return `<span class="hh-delta ${good?'good':'bad'}">${hhI(good?'down':'up',13,2.4)}${pc>0?'+':''}${pc}%${txt?' '+txt:''}</span>`;}
 function hhSeg(items,on,fn){return `<div class="hh-seg" role="tablist">${items.map(([k,l])=>`<button role="tab" aria-selected="${k===on}" class="${k===on?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join('')}</div>`;}
 const HH_GG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
-function hhMonday(iso){const d=new Date(iso+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);}
+function hhMonday(iso){const d=new Date(iso+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return localISO(d);}
 function hhDayIdx(iso){return (new Date(iso+'T00:00:00').getDay()+6)%7;}
 function hhFmtD(iso,opt){try{return new Date(iso+'T00:00:00').toLocaleDateString('it-IT',opt||{day:'numeric',month:'short'});}catch(e){return iso;}}
 function hhPotName(id){if(!id||id==='fatture'||id==='iniziale')return 'Monte bonus';const p=(W().speseMensili||[]).find(x=>x.id===id);return p?p.nome:'Monte bonus';}
@@ -1411,7 +1420,7 @@ function renderDashboard(el){
   const rec=hhRecent(4).map(x=>({ic:x.ic,t:esc(x.t),m:hhFmtD(x.data,{weekday:'short',day:'numeric',month:'short'})+' · '+esc(x.src),v:'−'+eur(x.importo)}));
   const d=new Date();const eb=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   el.innerHTML=hhHead('Disponibile',eb,`<button class="hh-btn gray" onclick="voiceToggle()">${hhI('mic',18)}Detta una spesa</button><button class="hh-btn" onclick="openQuickAdd()">${hhI('plus',18,2.2)}Nuovo</button>`)+
-   `<div class="hh-cols"><div>${hero}${hhHomeStats()}${prog.length?hhSect('In programma','Tutti',"goTo('programmati')")+hhList(prog):''}</div><div>${hhSect('Riepilogo')}${widgets}${hhSect('Ultime spese','Tutte',"goTo('spese')")}${hhList(rec)}</div></div>`;
+   `<div class="hh-cols hh-home"><div><div class="hh-blk b-hero">${hero}</div><div class="hh-blk b-monte">${hhHomeStats()}</div>${prog.length?`<div class="hh-blk b-prog">${hhSect('In programma','Tutti',"goTo('programmati')")+hhList(prog)}</div>`:''}</div><div><div class="hh-blk b-riep">${hhSect('Riepilogo')}${widgets}</div><div class="hh-blk b-ult">${hhSect('Ultime spese','Tutte',"goTo('spese')")}${hhList(rec)}</div></div></div>`;
 }
 
 /* ============ STATISTICHE ============ */
