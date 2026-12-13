@@ -405,6 +405,32 @@ body.duo-open #view .card .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr)
 body.duo-open #view>.card.duo-wide .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.duo-open #view .conto-hero{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:14px}
 body.duo-open #view .conto-side{display:flex;flex-direction:column;gap:10px}
+/* Duo aperto: tabelle come schede (niente sbordi che fanno rimpicciolire la pagina) */
+body.duo-open,body.duo-open #app{max-width:100%;overflow-x:hidden}
+body.duo-open .card{overflow-x:auto}
+body.duo-open th,body.duo-open td{padding:8px 6px;font-size:13px}
+body.duo-open table.rtable thead{display:none}
+body.duo-open table.rtable tr{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;padding:12px 13px;background:var(--panel2)}
+body.duo-open table.rtable tr:hover td{background:none}
+body.duo-open table.rtable td{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:none;padding:0;text-align:left;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+body.duo-open table.rtable td.num{text-align:left}
+body.duo-open table.rtable td::before{content:attr(data-label);color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;margin-bottom:1px}
+body.duo-open table.rtable td:empty{display:none}
+body.duo-open table.rtable td.sm-hide{display:none}
+body.duo-open table.rtable td.sm-full{grid-column:1 / -1}
+body.duo-open table.rtable td[data-label=""]{grid-column:1 / -1;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
+body.duo-open table.rtable td[data-label=""]::before{display:none}
+body.duo-open table.rtable td.sm-title{display:flex;grid-column:1 / -1;order:-2;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:700;color:var(--txt);padding:0 74px 9px 0;margin-bottom:4px;border-bottom:1px solid var(--line);white-space:normal;text-transform:none;letter-spacing:0}
+body.duo-open table.rtable td.sm-title::before{display:none}
+body.duo-open table.rtable td.sm-actions{position:absolute;top:10px;right:11px;grid-column:auto;flex-direction:row;align-items:center;gap:6px;margin:0;padding:0}
+body.duo-open table.rtable td.sm-actions::before{display:none}
+body.duo-open table.rtable td.sm-actions .btn-txt{display:none}
+body.duo-open table.rtable td.sm-actions .mini-btn{margin-left:0;font-size:14px;padding:5px 9px}
+body.duo-open table.rtable tr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.duo-open table.rtable,body.duo-open table.rtable tbody{display:block;width:100%}
+body.duo-open table.rtable td.sm-hide{display:flex}
+body.duo-open table.rtable td.sm-hide:empty{display:none}
+
 </style>
 </head>
 <body>
@@ -744,7 +770,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v75';
+const DUOKEY='hophop_duo';const APPVER='v76';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -2204,7 +2230,7 @@ function renderStat(el){
   const cats=Object.entries(catMap).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
   const wkMap={};speseAnno().forEach(s=>{const k=weekKey(s.data);if(!wkMap[k])wkMap[k]={tot:0,sample:s.data};wkMap[k].tot+=s.importo;});
   const wkData=Object.keys(wkMap).sort().slice(-8).map(k=>({label:weekRange(wkMap[k].sample).split('–')[0].trim(),value:wkMap[k].tot}));
-  const bonusVoci=(w.speseMensili||[]).filter(x=>x.tipo==='bonus');
+  const bonusVoci=(w.speseMensili||[]).filter(x=>x.tipo==='bonus');const mensile=bonusVoci.reduce((s,x)=>s+smVal(x),0);
   let cum=0;const bonusMens=MESI.map((m,mi)=>{const mk=w.anno+'-'+String(mi+1).padStart(2,'0');cum+=bonusVoci.reduce((s,x)=>s+smVal(x,mk),0);return{label:m.slice(0,3),value:cum};});
   const comp=(w.speseMensili||[]).filter(x=>x.tipo==='spesa').map(x=>({label:x.nome,value:smVal(x)})).sort((a,b)=>b.value-a.value);
   const fab=w.fabbisognoMensile||0;
