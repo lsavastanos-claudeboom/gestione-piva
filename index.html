@@ -374,19 +374,19 @@ html.light .conto-main{background:linear-gradient(135deg,#f4f8ff,#ffffff);box-sh
 :root{--sar:env(safe-area-inset-right,0px);--rail-w:52px;--rail-r:2px;--main-pr:62px;--rail-top:auto}
 body.duo-closed .topbar,body.duo-closed .bottomnav,body.duo-closed #fab{display:none!important}
 body.duo-closed .voicebar{display:none!important}
-body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:var(--main-pr)!important;width:auto!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
-body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) var(--main-pr) calc(20px + env(safe-area-inset-bottom)) 14px!important}
-body.duo-closed .duo-rail{display:flex;position:fixed;top:0;bottom:0;right:var(--rail-r);width:var(--rail-w);padding:0 0 calc(18px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:transparent;z-index:55;pointer-events:none}
-body.duo-closed.rail-strip .duo-rail{justify-content:flex-start;padding-top:var(--rail-top);padding-right:12px;box-sizing:border-box}
-.duo-rail .rail-pill{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:30px;background:rgba(40,46,54,.92);border:1px solid rgba(255,255,255,.07);box-shadow:0 4px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.duo-closed.vb-active .voicebar{display:flex!important;left:10px!important;right:10px!important;width:auto!important;transform:none!important;bottom:calc(68px + env(safe-area-inset-bottom))!important}
+body.duo-closed .main{padding:calc(env(safe-area-inset-top) + 14px) 14px calc(84px + env(safe-area-inset-bottom)) 14px!important}
+body.duo-closed .duo-rail{display:flex;position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));padding:0 8px;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;background:transparent;z-index:55;pointer-events:none}
+body.duo-closed.rail-strip-off .duo-rail{justify-content:flex-start;padding-top:var(--rail-top);padding-right:12px;box-sizing:border-box}
+.duo-rail .rail-pill{pointer-events:auto;display:flex;flex-direction:row;align-items:center;gap:2px;padding:5px;border-radius:30px;background:rgba(40,46,54,.92);border:1px solid rgba(255,255,255,.07);box-shadow:0 4px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 [data-theme="light"] .duo-rail .rail-pill{background:rgba(255,255,255,.92);border-color:rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.duo-rail button{width:42px;height:42px;border:none;border-radius:50%;background:none;color:var(--txt);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer;font-family:inherit;flex:0 0 auto;padding:0}
+.duo-rail button{width:40px;height:40px;border:none;border-radius:50%;background:none;color:var(--txt);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer;font-family:inherit;flex:0 0 auto;padding:0}
 .duo-rail button.on{background:rgba(255,255,255,.14)}
 [data-theme="light"] .duo-rail button.on{background:#e6eefa}
 .duo-rail .rail-plus{font-size:30px;font-weight:300;color:var(--txt)}
 .duo-rail .rail-mic{font-size:19px}
 .duo-rail .rail-more{font-size:18px;font-weight:700;letter-spacing:1px}
-body.duo-closed .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:var(--main-pr)!important}
+body.duo-closed .toast{bottom:calc(74px + env(safe-area-inset-bottom))!important}
 /* Aperto: menu laterale stile iPad + contenuti su 2 colonne */
 body.duo-open .topbar,body.duo-open .bottomnav,body.duo-open .drawer-backdrop,body.duo-open #fab{display:none!important}
 body.duo-open .shell{flex-direction:row!important}
@@ -477,10 +477,6 @@ body.duo-open #view .conto-side{display:flex;flex-direction:column;gap:10px}
 </div>
 <button id="fab" onclick="openQuickAdd()" title="Nuovo inserimento" aria-label="Nuovo inserimento">+</button>
 <nav class="duo-rail" id="duoRail" aria-label="Pulsanti">
-  <div class="rail-pill rail-act">
-    <button class="rail-plus" onclick="openQuickAdd()" aria-label="Nuovo inserimento" title="Nuovo inserimento">+</button>
-    <button class="rail-mic" onclick="voiceToggle()" aria-label="Parla per registrare una spesa" title="Parla">🎙️</button>
-  </div>
   <div class="rail-pill rail-nav">
     <button data-v="dashboard" onclick="goTo('dashboard')" aria-label="Home" title="Home">🏠</button>
     <button data-v="spese" onclick="goTo('spese')" aria-label="Spese" title="Spese">🛒</button>
@@ -488,6 +484,10 @@ body.duo-open #view .conto-side{display:flex;flex-direction:column;gap:10px}
     <button data-v="fatture" class="rail-fbtn" onclick="goTo('fatture')" aria-label="Fatture" title="Fatture">🧾</button>
     <button data-v="conto" onclick="goTo('conto')" aria-label="Conto imposte" title="Conto imposte">🏦</button>
     <button data-v="__altro" class="rail-more" onclick="toggleDrawer()" aria-label="Altro" title="Altro">⋯</button>
+  </div>
+  <div class="rail-pill rail-act">
+    <button class="rail-mic" onclick="voiceToggle()" aria-label="Parla per registrare una spesa" title="Parla">🎙️</button>
+    <button class="rail-plus" onclick="openQuickAdd()" aria-label="Nuovo inserimento" title="Nuovo inserimento">+</button>
   </div>
 </nav>
 <div class="voicebar" id="voiceBar" onclick="voiceToggle()" role="button" tabindex="0" aria-label="Parla per registrare una spesa">
@@ -744,7 +744,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v74';
+const DUOKEY='hophop_duo';const APPVER='v75';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -772,7 +772,7 @@ const DUORAILKEY='hophop_duo_rail';
 function duoRailPref(){try{return localStorage.getItem(DUORAILKEY)||'strip';}catch(e){return 'strip';}}
 function duoSar(){const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding-right:env(safe-area-inset-right,0px)';document.body.appendChild(t);const v=parseFloat(getComputedStyle(t).paddingRight)||0;t.remove();return v;}
 function duoGap(){const d=duoInfo();const sw=(window.innerWidth<window.innerHeight)?d.sw:d.sh;return Math.round(sw-window.innerWidth);}
-function duoRailMode(){const sar=duoSar(),gap=duoGap();
+function duoRailMode(){const sar=duoSar(),gap=duoGap();return {mode:'in',sar,gap};
   if(duoRailPref()==='in')return {mode:'in',sar,gap};
   if(sar>=30)return {mode:'safe',sar,gap};
   return {mode:'in',sar,gap};}
