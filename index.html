@@ -736,24 +736,36 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';
+const DUOKEY='hophop_duo';const APPVER='v71';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
+function duoInfo(){
+  const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
+  const sw=Math.min(scw,sch),sh=Math.max(scw,sch),ratio=sh/Math.max(1,sw);
+  const coarse=!!(window.matchMedia&&(window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches))||('ontouchstart' in window);
+  return {vw,vh,sw,sh,ratio,coarse};
+}
 function duoDetect(){
-  const w=window.innerWidth,h=window.innerHeight,pref=duoPref();if(pref==='off')return '';
-  const coarse=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
-  const mn=Math.min(w,h),mx=Math.max(w,h);
-  if(pref==='on')return w<560?'closed':'open';
-  if(!coarse)return '';
-  if(w>=430&&w<560&&h/w>=1.25&&h/w<=1.7)return 'closed';                 // schermo esterno, tozzo
-  if(mn>=560&&mn<=720&&mx>=800&&mx<=980&&mx/mn>=1.25&&mx/mn<=1.6)return 'open'; // schermo interno (anche ruotato)
+  const pref=duoPref();if(pref==='off')return '';
+  const d=duoInfo();
+  if(pref==='on')return d.vw<560?'closed':'open';
+  if(!d.coarse)return '';
+  // usa le misure dello SCHERMO (non della finestra, che in Safari si accorcia per le barre)
+  const duoClosedScreen=d.sw>=400&&d.sw<=560&&d.ratio>=1.15&&d.ratio<=1.75;   // esterno tozzo (≈466×678)
+  const duoOpenScreen=d.sw>=560&&d.sw<=740&&d.sh>=780&&d.sh<=1000&&d.ratio>=1.2&&d.ratio<=1.65; // interno (≈626×890)
+  // la finestra decide la vista: stretta = chiuso, larga = aperto
+  if(duoClosedScreen||(duoOpenScreen&&d.vw<560))return d.vw<560?'closed':'open';
+  if(duoOpenScreen)return 'open';
+  const mn=Math.min(d.vw,d.vh),mx=Math.max(d.vw,d.vh);
+  if(mn>=560&&mn<=740&&mx>=780&&mx<=1000&&mx/mn>=1.2&&mx/mn<=1.65)return 'open';
   return '';
 }
+function duoDiagTxt(){const d=duoInfo();const m=duoDetect();return 'Schermo '+Math.round(d.sw)+'×'+Math.round(d.sh)+' · finestra '+d.vw+'×'+d.vh+' · touch '+(d.coarse?'sì':'no')+' → '+(m==='closed'?'Duo chiuso':m==='open'?'Duo aperto':'layout normale')+' · '+APPVER;}
 function applyDuo(){const m=duoDetect();document.body.classList.toggle('duo-closed',m==='closed');document.body.classList.toggle('duo-open',m==='open');duoMark();}
 function duoMark(){const v=document.getElementById('view');if(!v)return;const cards=[...v.children].filter(c=>c.classList.contains('card'));
   cards.forEach(c=>{c.classList.remove('duo-wide');const h=(c.querySelector('h3')||{}).innerText||'';if(c.querySelector('.rtable,table')||/Stato del mese/.test(h)||cards.length<2)c.classList.add('duo-wide');});
   let run=[];const flush=()=>{if(run.length%2===1)run[run.length-1].classList.add('duo-wide');run=[];};
   [...v.children].forEach(c=>{if(c.classList.contains('card')&&!c.classList.contains('duo-wide'))run.push(c);else flush();});flush();}
-function setDuoPref(v){try{localStorage.setItem(DUOKEY,v);}catch(e){}applyDuo();toast(v==='auto'?'Layout Duo: automatico':v==='on'?'Layout Duo: sempre attivo':'Layout Duo: disattivato');}
+function setDuoPref(v){try{localStorage.setItem(DUOKEY,v);}catch(e){}applyDuo();{const dg=document.getElementById('duoDiag');if(dg)dg.textContent=duoDiagTxt();}toast(v==='auto'?'Layout Duo: automatico':v==='on'?'Layout Duo: sempre attivo':'Layout Duo: disattivato');}
 window.addEventListener('resize',()=>{clearTimeout(window.__duoT);window.__duoT=setTimeout(applyDuo,120);});
 window.addEventListener('orientationchange',()=>setTimeout(applyDuo,250));
 /* ============ MODALITÀ (completa / semplificata) ============ */
@@ -2295,6 +2307,7 @@ function renderImpostazioni(el){
       <button type="button" data-fs="2" aria-pressed="${fscale==='2'?'true':'false'}" onclick="setFontScale('2')" style="font-size:18px">A++</button>
     </div>
     <div class="fld" style="margin-top:12px;max-width:360px"><label>Layout iPhone Duo (su questo dispositivo)</label><select onchange="setDuoPref(this.value)">${['auto','on','off'].map(v=>`<option value="${v}" ${duoPref()===v?'selected':''}>${v==='auto'?'Automatico (riconosce aperto/chiuso)':v==='on'?'Sempre attivo':'Disattivato'}</option>`).join('')}</select></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px" id="duoDiag">${duoDiagTxt()}</div>
   </div>
   <div class="card only-full" data-cat="plan"><h3>🧩 Composizione fabbisogno mensile</h3><div class="desc">Le voci in cui si suddividono i ${eur(w.fabbisognoMensile)} mensili. Tipo "bonus" = va nei salvadanai; "→ settimanali" = alimenta il budget settimanale.<br><b>Le modifiche non sono retroattive:</b> se cambi un importo qui vale dal mese in corso in poi. Con 📅 imposti variazioni future (es. da novembre 150 €, da gennaio 300 €) e vedi lo storico.</div>
     <div id="smList">${(w.speseMensili||[]).map(x=>smRowHTML(x)).join('')}</div>
