@@ -744,7 +744,7 @@ function logout(){currentUser=null;view='dashboard';document.getElementById('app
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')doLogin();});
 
 /* ============ iPhone Duo: layout chiuso / aperto ============ */
-const DUOKEY='hophop_duo';const APPVER='v73';
+const DUOKEY='hophop_duo';const APPVER='v74';
 function duoPref(){try{return localStorage.getItem(DUOKEY)||'auto';}catch(e){return 'auto';}}
 function duoInfo(){
   const vw=window.innerWidth,vh=window.innerHeight;const scw=(screen&&screen.width)||vw,sch=(screen&&screen.height)||vh;
@@ -775,7 +775,6 @@ function duoGap(){const d=duoInfo();const sw=(window.innerWidth<window.innerHeig
 function duoRailMode(){const sar=duoSar(),gap=duoGap();
   if(duoRailPref()==='in')return {mode:'in',sar,gap};
   if(sar>=30)return {mode:'safe',sar,gap};
-  if(gap>=40&&gap<=140)return {mode:'out',sar,gap};
   return {mode:'in',sar,gap};}
 function applyDuoRail(){const r=document.documentElement.style,b=document.body;const rm=duoRailMode();
   const top=Math.max(8,Math.min(252,window.innerHeight-420))+'px';
@@ -2331,7 +2330,6 @@ function renderImpostazioni(el){
       <button type="button" data-fs="2" aria-pressed="${fscale==='2'?'true':'false'}" onclick="setFontScale('2')" style="font-size:18px">A++</button>
     </div>
     <div class="fld" style="margin-top:12px;max-width:360px"><label>Layout iPhone Duo (su questo dispositivo)</label><select onchange="setDuoPref(this.value)">${['auto','on','off'].map(v=>`<option value="${v}" ${duoPref()===v?'selected':''}>${v==='auto'?'Automatico (riconosce aperto/chiuso)':v==='on'?'Sempre attivo':'Disattivato'}</option>`).join('')}</select></div>
-    <div class="fld" style="margin-top:10px;max-width:360px"><label>Duo chiuso: dove mettere i tasti</label><select onchange="setDuoRailPref(this.value)">${['strip','in'].map(v=>`<option value="${v}" ${duoRailPref()===v?'selected':''}>${v==='strip'?'Nella striscia di iOS (come Instagram)':'Dentro la finestra dell\'app'}</option>`).join('')}</select></div>
     <div style="font-size:11px;color:var(--muted);margin-top:6px" id="duoDiag">${duoDiagTxt()}</div>
   </div>
   <div class="card only-full" data-cat="plan"><h3>🧩 Composizione fabbisogno mensile</h3><div class="desc">Le voci in cui si suddividono i ${eur(w.fabbisognoMensile)} mensili. Tipo "bonus" = va nei salvadanai; "→ settimanali" = alimenta il budget settimanale.<br><b>Le modifiche non sono retroattive:</b> se cambi un importo qui vale dal mese in corso in poi. Con 📅 imposti variazioni future (es. da novembre 150 €, da gennaio 300 €) e vedi lo storico.</div>
